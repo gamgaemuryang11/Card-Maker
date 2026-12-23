@@ -25,15 +25,15 @@
           <summary></summary>
           <div id="fontList" role="radiogroup" aria-label="글꼴"></div>
         </details>
-        <label class="zoom size">작은 글씨
+        <label class="slider aligned">작은 글씨
           <input type="range" id="smallTextSize">
           <output id="smallTextSizeValue"></output>
         </label>
-        <label class="zoom size">큰 글씨
+        <label class="slider aligned">큰 글씨
           <input type="range" id="bigTextSize">
           <output id="bigTextSizeValue"></output>
         </label>
-        <label class="zoom size">아주 작은 글씨
+        <label class="slider aligned">아주 작은 글씨
           <input type="range" id="tinyTextSize">
           <output id="tinyTextSizeValue"></output>
         </label>
@@ -51,12 +51,12 @@
             <label class="check"><input type="radio" name="outlineColor" value="#FFFFFF" checked> 흰색</label>
             <label class="check"><input type="radio" name="outlineColor" value="#000000"> 검은색</label>
           </div>
-          <label class="zoom size">테두리 두께
+          <label class="slider aligned">테두리 두께
             <input type="range" id="outlineWidth">
             <output id="outlineWidthValue"></output>
           </label>
         </div>
-        <div class="label-actions">
+        <div class="button-row">
           <button type="button" id="resetFont" aria-label="글꼴 설정을 기본값으로">기본값으로</button>
           <button type="button" id="applyFont" aria-label="글꼴 설정을 모든 카드에 적용">모든 카드에 적용</button>
         </div>
@@ -67,7 +67,7 @@
         <button type="button" id="pickImage">이미지 선택</button>
         <input type="file" id="imageFile" accept="image/*" hidden>
         <div id="imageControls" hidden>
-          <label class="zoom">크기
+          <label class="slider">크기
             <input type="range" id="imageZoom">
             <output id="imageZoomValue"></output>
           </label>
@@ -94,7 +94,7 @@
         <div id="labelSettings">
           <p class="hint">색은 최대 3개까지 넣을 수 있습니다.</p>
           <div id="labelColors"></div>
-          <div class="label-actions">
+          <div class="button-row">
             <button type="button" id="addLabelColor">색 추가</button>
             <button type="button" id="resetLabel" aria-label="라벨 색을 기본색으로">기본색으로</button>
           </div>
