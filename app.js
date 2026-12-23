@@ -107,6 +107,7 @@ function applyForm() {
   for (const name of TEXT_FIELDS) card.textSizes[name] = Number(fontUi.sizes[name].value);
   card.outlineOn = fontUi.outlineOn.checked;
   card.outlineColor = fontUi.outlineColor.value;
+  card.outlineCustomColor = fontUi.outlineCustomColor.value;
   card.outlineWidth = Number(fontUi.outlineWidth.value);
   showFontSettings(card);
   renderColorValues();

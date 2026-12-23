@@ -27,6 +27,7 @@ function createCard(values = {}) {
     textSizes: defaultTextSizes(),
     outlineOn: false,
     outlineColor: CARD.outline.colors[0],
+    outlineCustomColor: CARD.outline.customColor,
     outlineWidth: CARD.outline.width,
     textBackdrop: CARD.defaultTextBackdrop,
     ...values,
@@ -38,10 +39,11 @@ function normalizeCard(raw) {
   const card = createCard();
   if (typeof raw.id === 'string' && raw.id) card.id = raw.id;
   for (const key of INPUT_TEXTS) if (typeof raw[key] === 'string') card[key] = raw[key];
-  for (const key of ['backgroundColor', 'textColor', 'creditColor']) if (isColor(raw[key])) card[key] = raw[key];
+  for (const key of ['backgroundColor', 'textColor', 'creditColor', 'outlineCustomColor']) {
+    if (isColor(raw[key])) card[key] = raw[key];
+  }
   card.outlineOn = raw.outlineOn === true;
-  const outlineColor = String(raw.outlineColor).toUpperCase();
-  if (CARD.outline.colors.includes(outlineColor)) card.outlineColor = outlineColor;
+  if (CARD.outline.colors.includes(raw.outlineColor)) card.outlineColor = raw.outlineColor;
   if (Number.isFinite(raw.outlineWidth)) {
     card.outlineWidth = clamp(Math.round(raw.outlineWidth), CARD.outline.min, CARD.outline.max);
   }

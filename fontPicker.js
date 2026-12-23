@@ -8,6 +8,7 @@ const fontUi = {
   sizes: Object.fromEntries(TEXT_FIELDS.map((name) => [name, document.getElementById(`${name}Size`)])),
   outlineOn: form.elements.outlineOn,
   outlineColor: form.elements.outlineColor,
+  outlineCustomColor: form.elements.outlineCustomColor,
   outlineWidth: document.getElementById('outlineWidth'),
   reset: document.getElementById('resetFont'),
   applyAll: document.getElementById('applyFont'),
@@ -114,6 +115,9 @@ function showFontSettings(card) {
   }
   fontUi.outlineOn.checked = card.outlineOn;
   fontUi.outlineColor.value = card.outlineColor;
+  fontUi.outlineCustomColor.value = card.outlineCustomColor;
+  document.getElementById('outlineCustomColorValue').textContent = card.outlineCustomColor.toUpperCase();
+  document.getElementById('outlineCustom').hidden = card.outlineColor !== 'custom';
   fontUi.outlineWidth.value = card.outlineWidth;
   document.getElementById('outlineControls').hidden = !card.outlineOn;
   document.getElementById('outlineWidthValue').textContent = card.outlineWidth;
@@ -121,8 +125,8 @@ function showFontSettings(card) {
     ? `이 기기에 '${font.name}' 글꼴이 없어 다른 글꼴로 보입니다.` : '';
 }
 
-const copyFont = ({ font, bold, textSizes, outlineOn, outlineColor, outlineWidth }) => (
-  { font, bold: { ...bold }, textSizes: { ...textSizes }, outlineOn, outlineColor, outlineWidth }
+const copyFont = ({ font, bold, textSizes, outlineOn, outlineColor, outlineCustomColor, outlineWidth }) => (
+  { font, bold: { ...bold }, textSizes: { ...textSizes }, outlineOn, outlineColor, outlineCustomColor, outlineWidth }
 );
 
 fontUi.reset.addEventListener('click', () => {

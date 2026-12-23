@@ -37,6 +37,11 @@
           <div class="outline-color" role="radiogroup" aria-label="글씨 테두리 색">
             <label class="check"><input type="radio" name="outlineColor" value="#FFFFFF" checked> 흰색</label>
             <label class="check"><input type="radio" name="outlineColor" value="#000000"> 검은색</label>
+            <label class="check"><input type="radio" name="outlineColor" value="custom"> 사용자 지정</label>
+          </div>
+          <div id="outlineCustom" class="color-row" hidden>
+            <input type="color" name="outlineCustomColor" aria-label="글씨 테두리 색 지정">
+            <output id="outlineCustomColorValue"></output>
           </div>
           <label class="slider aligned">테두리 두께
             <input type="range" id="outlineWidth">

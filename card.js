@@ -16,7 +16,8 @@ const CARD = {
   // 출처. 라벨이 있으면 라벨 아래, 없으면 카드 모서리의 오른쪽 위에 적는다. top은 라벨이나 카드 위 끝에서 글자 위까지의 거리
   credit: { size: 24, top: 16, right: 24, maxWidth: 727 },
   // 글씨 테두리. 두께는 큰 글씨의 기본 크기 기준이고, 작은 글씨에서는 비율대로 얇아진다
-  outline: { colors: ['#FFFFFF', '#000000'], width: 6, min: 1, max: 10 },
+  // 색이 'custom'이면 카드의 outlineCustomColor를 쓴다
+  outline: { colors: ['#FFFFFF', '#000000', 'custom'], customColor: '#FFC100', width: 6, min: 1, max: 10 },
   textMaxWidth: 655, // 좌우 여백 60px씩
   minTextScale: 0.4, // 이보다 작아져야 하면 말줄임표로 자른다
   // 첫 번째가 기본 글꼴. web은 Google Fonts의 이름, bold는 굵은 모양이 따로 있는 글꼴만 켠다.
@@ -177,7 +178,7 @@ function fitText(ctx, card, name, size, maxWidth) {
 }
 
 function strokeOutline(ctx, card, { text, size }, x, y) {
-  ctx.strokeStyle = card.outlineColor;
+  ctx.strokeStyle = card.outlineColor === 'custom' ? card.outlineCustomColor : card.outlineColor;
   // 선의 안쪽 절반은 글씨에 가려지므로 두 배로 긋는다
   ctx.lineWidth = 2 * Math.max(1, (card.outlineWidth * size) / CARD.lines.bigText.size);
   ctx.lineJoin = 'round';
