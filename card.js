@@ -60,7 +60,7 @@ function drawCard(ctx, card, x = 0, y = 0, border = null) {
   ctx.save();
   ctx.translate(x, y);
 
-  ctx.fillStyle = card.backgroundColor || CARD.defaultBackgroundColor;
+  ctx.fillStyle = card.backgroundColor;
   ctx.beginPath();
   ctx.roundRect(0, 0, CARD.width, CARD.height, CARD.radius);
   if (border === 'shadow') {
@@ -75,7 +75,7 @@ function drawCard(ctx, card, x = 0, y = 0, border = null) {
   if (card.labelOn) drawLabel(ctx, card);
   if (border === 'line') drawLineBorder(ctx);
 
-  ctx.fillStyle = card.textColor || CARD.defaultTextColor;
+  ctx.fillStyle = card.textColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   // 테두리가 옆줄의 글씨를 덮지 않도록 모든 줄의 테두리를 먼저 그린다
@@ -112,7 +112,7 @@ function drawCardBitmap(card, border = null) {
 // 위쪽 라벨: 위 두 모서리만 카드와 같이 둥글다.
 // 색이 여러 개면 왼쪽부터 같은 폭으로 나누거나, 그라데이션으로 잇는다.
 function drawLabel(ctx, card) {
-  const colors = card.labelColors?.length ? card.labelColors : CARD.defaultLabelColors;
+  const colors = card.labelColors;
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(0, 0, CARD.width, CARD.labelHeight, [CARD.radius, CARD.radius, 0, 0]);
