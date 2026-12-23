@@ -47,6 +47,13 @@
         </div>
         <p id="fontStatus" role="status"></p>
       </fieldset>
+      <div class="color-row">
+        <label>글씨색
+          <input type="color" name="textColor" value="#000000">
+        </label>
+        <output id="textColorValue"></output>
+        <button type="button" data-reset="textColor" aria-label="글씨색을 기본색으로">기본색으로</button>
+      </div>
       <div>
         <div class="field-title">
           <label for="smallText">작은 글씨</label>
@@ -136,13 +143,6 @@
         </label>
         <output id="backgroundColorValue"></output>
         <button type="button" data-reset="backgroundColor" aria-label="배경색을 기본색으로">기본색으로</button>
-      </div>
-      <div class="color-row">
-        <label>글씨색
-          <input type="color" name="textColor" value="#000000">
-        </label>
-        <output id="textColorValue"></output>
-        <button type="button" data-reset="textColor" aria-label="글씨색을 기본색으로">기본색으로</button>
       </div>
     </form>
     <div class="stage">
