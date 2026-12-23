@@ -63,7 +63,7 @@ function normalizeImage(raw) {
   const number = (v, fallback) => (Number.isFinite(v) ? v : fallback);
   return {
     id: raw.id,
-    zoom: Math.min(IMAGE.maxZoom, Math.max(IMAGE.minZoom, number(raw.zoom, 1))),
+    zoom: clamp(number(raw.zoom, 1), IMAGE.minZoom, IMAGE.maxZoom),
     x: number(raw.x, 0),
     y: number(raw.y, 0),
   };
