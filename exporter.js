@@ -136,7 +136,7 @@ function restoreExportOptions() {
       if (Number.isInteger(saved[name])) exportUi.form.elements[name].value = toSpace(saved[name]);
     }
     transparent.checked = saved.transparent === true;
-    if (/^#[0-9a-f]{6}$/i.test(saved.sheetColor)) sheetColor.value = saved.sheetColor;
+    if (isColor(saved.sheetColor)) sheetColor.value = saved.sheetColor;
     borderOn.checked = saved.borderOn === true;
     if (CARD.borderTypes.includes(saved.borderType)) borderType.value = saved.borderType;
   } catch { /* 기본 설정 사용 */ }

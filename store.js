@@ -31,7 +31,6 @@ function createCard(values = {}) {
 
 // 저장된 값이 빠졌거나 잘못됐으면 기본값으로 채운다
 function normalizeCard(raw) {
-  const isColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
   const card = createCard();
   if (typeof raw.id === 'string' && raw.id) card.id = raw.id;
   for (const key of TEXT_FIELDS) if (typeof raw[key] === 'string') card[key] = raw[key];
