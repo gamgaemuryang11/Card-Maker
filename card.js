@@ -67,20 +67,13 @@ function drawCard(ctx, card, x = 0, y = 0, border = null) {
   ctx.save();
   ctx.translate(x, y);
 
-  ctx.fillStyle = card.backgroundColor;
-  ctx.beginPath();
-  ctx.roundRect(0, 0, CARD.width, CARD.height, CARD.radius);
   if (border === 'shadow') {
     ctx.shadowColor = CARD.shadow.color;
     ctx.shadowBlur = CARD.shadow.blur;
     ctx.shadowOffsetY = CARD.shadow.offsetY;
   }
-  ctx.fill();
+  ctx.drawImage(drawCardBase(card, border), 0, 0);
   ctx.shadowColor = 'transparent';
-
-  drawImageArea(ctx, card);
-  if (card.labelOn) drawLabel(ctx, card);
-  if (border === 'line') drawLineBorder(ctx);
 
   ctx.fillStyle = card.textColor;
   ctx.textAlign = 'center';
@@ -94,14 +87,30 @@ function drawCard(ctx, card, x = 0, y = 0, border = null) {
   ctx.restore();
 }
 
-// 카드 크기가 달라지지 않도록 선을 안쪽에 긋는다
-function drawLineBorder(ctx) {
-  const { width, color } = CARD.line;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
+// 글씨를 뺀 카드. 다음에 부르면 덮어쓴다.
+// 네모나게 겹쳐 그린 뒤 둥근 모양으로 한 번만 자른다. 각각 둥글게 그리면 모서리에 아래의 배경색이 비친다
+const baseCtx = Object.assign(document.createElement('canvas'), { width: CARD.width, height: CARD.height }).getContext('2d');
+
+function drawCardBase(card, border) {
+  const ctx = baseCtx;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = card.backgroundColor;
+  ctx.fillRect(0, 0, CARD.width, CARD.height);
+  drawImageArea(ctx, card);
+  if (card.labelOn) drawLabel(ctx, card);
+
   ctx.beginPath();
-  ctx.roundRect(width / 2, width / 2, CARD.width - width, CARD.height - width, CARD.radius - width / 2);
-  ctx.stroke();
+  ctx.roundRect(0, 0, CARD.width, CARD.height, CARD.radius);
+  if (border === 'line') {
+    // 바깥쪽 절반은 잘려 나가므로 두 배로 긋는다
+    ctx.strokeStyle = CARD.line.color;
+    ctx.lineWidth = CARD.line.width * 2;
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.fillStyle = '#000';
+  ctx.fill();
+  return ctx.canvas;
 }
 
 // 여백까지 포함한 카드 한 장을 원래 크기로 그린 캔버스. 다음에 부르면 덮어쓴다.
@@ -117,13 +126,12 @@ function drawCardBitmap(card, border = null) {
   return bitmapCtx.canvas;
 }
 
-// 위쪽 라벨: 위 두 모서리만 카드와 같이 둥글다.
-// 색이 여러 개면 왼쪽부터 같은 폭으로 나누거나, 그라데이션으로 잇는다.
+// 위쪽 라벨. 색이 여러 개면 왼쪽부터 같은 폭으로 나누거나, 그라데이션으로 잇는다.
 function drawLabel(ctx, card) {
   const colors = card.labelColors;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(0, 0, CARD.width, CARD.labelHeight, [CARD.radius, CARD.radius, 0, 0]);
+  ctx.rect(0, 0, CARD.width, CARD.labelHeight);
 
   if (colors.length === 1) {
     ctx.fillStyle = colors[0];

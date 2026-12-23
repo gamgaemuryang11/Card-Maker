@@ -166,12 +166,9 @@ function drawImageArea(ctx, card) {
   if (!image) return;
   const area = imageAreaOf(card);
   const rect = imageRect(image, card.image);
-  // 카드 끝에 닿는 쪽은 카드의 둥근 모서리에 맞춘다
-  const topRadius = card.labelOn ? 0 : CARD.radius;
-  const bottomRadius = card.textBackdrop === 'cut' ? 0 : CARD.radius;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(area.x, area.y, area.width, area.height, [topRadius, topRadius, bottomRadius, bottomRadius]);
+  ctx.rect(area.x, area.y, area.width, area.height);
   ctx.clip();
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height);
