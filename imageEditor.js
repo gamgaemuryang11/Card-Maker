@@ -103,21 +103,33 @@ function changeImageArea(card, side, values) {
     return;
   }
   const rect = imageRect(image, card.image);
-  // 위쪽은 이미지가 라벨에 붙어 있던 경우만 채운다. 여백을 두고 놓은 이미지는 그대로 둔다
-  const leavesGap = side === 'top' ? rect.y > 0 && rect.y <= oldArea.y : rect.y + rect.height < CARD.height;
+  const rectBottom = rect.y + rect.height;
+  const oldBottom = oldArea.y + oldArea.height;
+  // 소수점 오차로 1px 못 미치는 것은 꽉 찬 것으로 본다
+  const filled = rect.x < 1 && rect.x + rect.width > CARD.width - 1 && rect.y < oldArea.y + 1 && rectBottom > oldBottom - 1;
+  // 위쪽은 이미지가 라벨에 붙어 있던 경우만, 줄 간격은 꽉 차 있던 경우만 채운다. 여백을 두고 놓은 이미지는 그대로 둔다
+  const leavesGap = {
+    top: rect.y > 0 && rect.y <= oldArea.y,
+    bottom: rectBottom < CARD.height,
+    lineGap: filled && rectBottom < oldBottom + grown,
+  }[side];
   if (!leavesGap) return;
   const before = { ...card.image };
   placeImage(card, coverPlacement(card));
-  beforeSpread.set(key, { before, after: { ...card.image } });
+  // 줄 간격은 조금씩 바뀌므로 되돌리지 않는다. 다시 넓혀도 이미지가 빈자리 없이 덮는다
+  if (side !== 'lineGap') beforeSpread.set(key, { before, after: { ...card.image } });
 }
 
-// 아래 셋은 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
+// 아래 넷은 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
 imageUi.zoom.addEventListener('input', () => {
   const card = selectedCard();
   if (card.image) placeImage(card, { zoom: imageUi.zoom.value / 100 });
 });
 imageUi.backdrop.addEventListener('input', (e) => {
   changeImageArea(selectedCard(), 'bottom', { textBackdrop: e.target.value });
+});
+fontUi.lineGap.addEventListener('input', () => {
+  changeImageArea(selectedCard(), 'lineGap', { lineGap: Number(fontUi.lineGap.value) });
 });
 form.elements.labelOn.addEventListener('input', (e) => {
   changeImageArea(selectedCard(), 'top', { labelOn: e.target.checked });

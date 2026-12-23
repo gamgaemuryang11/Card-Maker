@@ -29,6 +29,7 @@ function createCard(values = {}) {
     font: CARD.fonts[0].id,
     bold: defaultBold(),
     textSizes: defaultTextSizes(),
+    lineGap: CARD.lineGap.default,
     outlines: defaultOutlines(),
     textBackdrop: CARD.defaultTextBackdrop,
     ...values,
@@ -57,6 +58,7 @@ function normalizeCard(raw) {
     const { min, max } = TEXT_SIZES[name];
     if (Number.isFinite(size)) card.textSizes[name] = clamp(Math.round(size), min, max);
   }
+  if (Number.isFinite(raw.lineGap)) card.lineGap = clamp(Math.round(raw.lineGap), CARD.lineGap.min, CARD.lineGap.max);
   if (CARD.textBackdrops.includes(raw.textBackdrop)) card.textBackdrop = raw.textBackdrop;
   card.image = normalizeImage(raw.image);
   card.labelGradient = raw.labelGradient === true && card.labelColors.length > 1;

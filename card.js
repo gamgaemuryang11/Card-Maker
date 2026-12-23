@@ -51,7 +51,9 @@ const CARD = {
   backdropFade: { top: 634, bottom: 830 }, // 그라데이션이 시작하고 완전히 덮는 높이. 카드 아래쪽 1/3(633px부터)을 넘지 않는다
   cutBottom: 715, // cut일 때 이미지를 자르는 높이 (글씨 위)
   imageBox: { x: 40, y: 90, width: 695, height: 585 }, // 처음에 이미지를 맞추는 범위
-  // baseline은 기본 크기일 때의 위치. 더 키우면 lineBaseline이 줄 간격을 벌린다
+  // 줄 간격. 기본 간격에서 벌리거나(+) 좁힌다(-). 가장 넓혀도 글씨가 카드 아래쪽 1/3 안에 있어야 한다
+  lineGap: { default: 0, min: -20, max: 30 },
+  // baseline은 기본 크기와 기본 간격일 때의 위치. 실제 위치는 lineBaseline이 정한다
   lines: {
     smallText: { size: 50, min: 30, max: 60, baseline: 777 },
     bigText: { size: 90, min: 50, max: 100, baseline: 872 },
@@ -154,13 +156,14 @@ function fontStyle(card, name, size) {
   return `${fontWeight(card, name)} ${size * (font.scale || 1)}px ${fontFamily(font)}`;
 }
 
-// 기본보다 키운 만큼 위아래 줄을 밀어내 어떤 글꼴에서도 줄끼리 겹치지 않게 한다
+// 기본보다 키운 만큼 위아래 줄을 밀어내 기본 간격에서는 어떤 글꼴도 줄끼리 겹치지 않게 한다.
+// 줄 간격은 맨 아랫줄을 그대로 두고 윗줄을 옮겨 조절한다
 function lineBaseline(card, name) {
   const grown = (key) => Math.max(0, card.textSizes[key] - CARD.lines[key].size);
   const { baseline } = CARD.lines[name];
-  if (name === 'smallText') return baseline - grown('bigText') * 0.9 - grown('smallText') * 0.25;
+  if (name === 'smallText') return baseline - grown('bigText') * 0.9 - grown('smallText') * 0.25 - card.lineGap * 2;
   if (name === 'tinyText') return baseline + grown('bigText') * 0.25 + grown('tinyText') * 0.9;
-  return baseline;
+  return baseline - card.lineGap;
 }
 
 // 폭을 넘는 글씨는 줄이고, 그래도 넘으면 말줄임표로 자른다. ctx.font를 맞춰 두고 그릴 글씨와 크기를 돌려준다

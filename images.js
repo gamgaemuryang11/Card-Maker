@@ -117,7 +117,8 @@ async function removeUnusedImages(cards) {
 // 이미지가 보이는 범위: 라벨 아래(라벨이 없으면 카드 위 끝)부터 글씨 위(cut) 또는 카드 아래 끝까지
 function imageAreaOf(card) {
   const top = card.labelOn ? CARD.labelHeight : 0;
-  const bottom = card.textBackdrop === 'cut' ? CARD.cutBottom : CARD.height;
+  // 줄 간격을 넓혀 글씨가 올라간 만큼 자르는 높이도 올린다
+  const bottom = card.textBackdrop === 'cut' ? CARD.cutBottom - Math.max(0, card.lineGap) * 2 : CARD.height;
   return { x: 0, y: top, width: CARD.width, height: bottom - top };
 }
 
