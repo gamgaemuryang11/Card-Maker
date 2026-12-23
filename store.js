@@ -1,0 +1,97 @@
+// 카드 목록을 이 브라우저(localStorage)에 보관한다.
+const STORE_KEY = 'card-maker';
+const TEXT_FIELDS = Object.keys(CARD.lines);
+
+const defaultTextSizes = () => Object.fromEntries(TEXT_FIELDS.map((name) => [name, CARD.lines[name].size]));
+
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function createCard(values = {}) {
+  return {
+    id: newId(),
+    smallText: '',
+    bigText: '',
+    tinyText: '',
+    image: null,
+    labelOn: true,
+    labelColors: [...CARD.defaultLabelColors],
+    labelGradient: false,
+    backgroundColor: CARD.defaultBackgroundColor,
+    textColor: CARD.defaultTextColor,
+    font: CARD.fonts[0].id,
+    bold: false,
+    textSizes: defaultTextSizes(),
+    outlineOn: false,
+    outlineColor: CARD.outline.colors[0],
+    outlineWidth: CARD.outline.width,
+    textBackdrop: CARD.defaultTextBackdrop,
+    ...values,
+  };
+}
+
+// 저장된 값이 빠졌거나 잘못됐으면 기본값으로 채운다
+function normalizeCard(raw) {
+  const isColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  const card = createCard();
+  if (typeof raw.id === 'string' && raw.id) card.id = raw.id;
+  for (const key of TEXT_FIELDS) if (typeof raw[key] === 'string') card[key] = raw[key];
+  for (const key of ['backgroundColor', 'textColor']) if (isColor(raw[key])) card[key] = raw[key];
+  card.outlineOn = raw.outlineOn === true;
+  const outlineColor = String(raw.outlineColor).toUpperCase();
+  if (CARD.outline.colors.includes(outlineColor)) card.outlineColor = outlineColor;
+  if (Number.isFinite(raw.outlineWidth)) {
+    card.outlineWidth = clamp(Math.round(raw.outlineWidth), CARD.outline.min, CARD.outline.max);
+  }
+  const colors = Array.isArray(raw.labelColors) ? raw.labelColors.filter(isColor).slice(0, CARD.maxLabelColors) : [];
+  if (colors.length) card.labelColors = colors;
+  card.labelOn = raw.labelOn !== false;
+  card.font = findFont(raw.font).id;
+  card.bold = raw.bold === true && Boolean(findFont(card.font).bold);
+  for (const name of TEXT_FIELDS) {
+    const size = raw.textSizes?.[name];
+    const { min, max } = CARD.lines[name];
+    if (Number.isFinite(size)) card.textSizes[name] = clamp(Math.round(size), min, max);
+  }
+  if (CARD.textBackdrops.includes(raw.textBackdrop)) card.textBackdrop = raw.textBackdrop;
+  card.image = normalizeImage(raw.image);
+  card.labelGradient = raw.labelGradient === true && card.labelColors.length > 1;
+  return card;
+}
+
+function normalizeImage(raw) {
+  if (!raw || typeof raw.id !== 'string') return null;
+  const number = (v, fallback) => (Number.isFinite(v) ? v : fallback);
+  return {
+    id: raw.id,
+    zoom: Math.min(IMAGE.maxZoom, Math.max(IMAGE.minZoom, number(raw.zoom, 1))),
+    x: number(raw.x, 0),
+    y: number(raw.y, 0),
+  };
+}
+
+// 저장된 카드가 없거나 읽을 수 없으면 null
+function loadCards() {
+  let text = null;
+  try {
+    text = localStorage.getItem(STORE_KEY);
+    if (text === null) return null;
+    const data = JSON.parse(text);
+    // version 2는 카드를 묶음으로 나눠 저장했다. 모든 묶음의 카드를 차례로 이어 붙인다
+    const rawCards = data.version === 2 ? data.groups.flatMap((group) => group.cards) : data.cards;
+    const cards = rawCards.filter((c) => c && typeof c === 'object').map(normalizeCard);
+    return cards.length ? cards : null;
+  } catch {
+    // 읽지 못한 원본은 덮어쓰지 않도록 따로 남긴다
+    try { if (text) localStorage.setItem(`${STORE_KEY}-unreadable`, text); } catch { /* 저장소 사용 불가 */ }
+    return null;
+  }
+}
+
+function saveCards(cards) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ version: 1, cards }));
+    return true;
+  } catch {
+    return false;
+  }
+}
