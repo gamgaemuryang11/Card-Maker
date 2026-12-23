@@ -141,8 +141,6 @@ function imageRect(image, { zoom, x, y }) {
   };
 }
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
 function placeImage(card, { zoom = card.image.zoom, x = card.image.x, y = card.image.y }) {
   const image = findImage(card);
   if (!image) return;

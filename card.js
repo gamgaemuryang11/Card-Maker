@@ -55,9 +55,6 @@ const CARD = {
   },
 };
 
-// 손가락으로 쓰는 기기인지. 안내 문구와 공유 버튼에 쓴다
-const isTouchDevice = matchMedia('(pointer: coarse)').matches;
-
 // border: null(없음), 'line'(선), 'shadow'(그림자)
 function drawCard(ctx, card, x = 0, y = 0, border = null) {
   ctx.save();
