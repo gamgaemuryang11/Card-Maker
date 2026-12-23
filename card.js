@@ -14,7 +14,7 @@ const CARD = {
   defaultTextColor: '#000000',
   defaultCreditColor: '#808080',
   // 출처. 라벨이 있으면 라벨 아래, 없으면 카드 모서리의 오른쪽 위에 적는다. top은 라벨이나 카드 위 끝에서 글자 위까지의 거리
-  credit: { size: 24, top: 16, right: 24, maxWidth: 727 },
+  credit: { size: 24, min: 16, max: 40, top: 16, right: 24, maxWidth: 727 },
   // 글씨 테두리. 두께는 큰 글씨의 기본 크기 기준이고, 작은 글씨에서는 비율대로 얇아진다
   // 글씨마다 따로 정한다. 색이 'custom'이면 그 글씨의 customColor를 쓴다
   outline: { colors: ['#FFFFFF', '#000000', 'custom'], customColor: '#FFC100', width: 6, min: 1, max: 10 },
@@ -195,8 +195,8 @@ function drawFittedLine(ctx, card, name, { outline = false } = {}) {
 
 function drawCredit(ctx, card) {
   if (!card.creditText.trim()) return;
-  const { size, top, right, maxWidth } = CARD.credit;
-  const line = fitText(ctx, card, 'creditText', size, maxWidth);
+  const { top, right, maxWidth } = CARD.credit;
+  const line = fitText(ctx, card, 'creditText', card.textSizes.creditText, maxWidth);
   // 글꼴마다 글자 높이가 달라, 글자의 위쪽을 기준으로 맞춘다
   const ascent = ctx.measureText('가A').actualBoundingBoxAscent;
   const x = CARD.width - right;

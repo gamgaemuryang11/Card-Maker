@@ -5,7 +5,7 @@ const fontUi = {
   list: document.getElementById('fontList'),
   bold: Object.fromEntries(INPUT_TEXTS.map((name) => [name, document.getElementById(`${name}Bold`)])),
   boldHint: document.getElementById('boldHint'),
-  sizes: Object.fromEntries(TEXT_FIELDS.map((name) => [name, document.getElementById(`${name}Size`)])),
+  sizes: Object.fromEntries(INPUT_TEXTS.map((name) => [name, document.getElementById(`${name}Size`)])),
   outlines: Object.fromEntries(INPUT_TEXTS.map((name) => [name, createOutlineControls(name)])),
   reset: document.getElementById('resetFont'),
   applyAll: document.getElementById('applyFont'),
@@ -83,8 +83,8 @@ fontUi.picker.addEventListener('keydown', (e) => {
 document.addEventListener('pointerdown', (e) => {
   if (!fontUi.picker.contains(e.target)) fontUi.picker.open = false;
 });
-for (const name of TEXT_FIELDS) {
-  const { min, max } = CARD.lines[name];
+for (const name of INPUT_TEXTS) {
+  const { min, max } = TEXT_SIZES[name];
   Object.assign(fontUi.sizes[name], { min, max });
 }
 
@@ -143,7 +143,7 @@ function showFontSettings(card) {
     fontUi.bold[name].disabled = !hasBold;
   }
   fontUi.boldHint.hidden = hasBold;
-  for (const name of TEXT_FIELDS) {
+  for (const name of INPUT_TEXTS) {
     fontUi.sizes[name].value = card.textSizes[name];
     document.getElementById(`${name}SizeValue`).textContent = card.textSizes[name];
   }
