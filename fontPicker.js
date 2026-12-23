@@ -6,7 +6,7 @@ const fontUi = {
   bold: Object.fromEntries(INPUT_TEXTS.map((name) => [name, document.getElementById(`${name}Bold`)])),
   boldHint: document.getElementById('boldHint'),
   sizes: Object.fromEntries(INPUT_TEXTS.map((name) => [name, document.getElementById(`${name}Size`)])),
-  lineGap: document.getElementById('lineGap'),
+  lineGaps: Object.fromEntries(CARD.lineGap.names.map((name) => [name, document.getElementById(`${name}LineGap`)])),
   outlines: Object.fromEntries(INPUT_TEXTS.map((name) => [name, createOutlineControls(name)])),
   reset: document.getElementById('resetFont'),
   applyAll: document.getElementById('applyFont'),
@@ -88,7 +88,9 @@ for (const name of INPUT_TEXTS) {
   const { min, max } = TEXT_SIZES[name];
   Object.assign(fontUi.sizes[name], { min, max });
 }
-Object.assign(fontUi.lineGap, { min: CARD.lineGap.min, max: CARD.lineGap.max });
+for (const input of Object.values(fontUi.lineGaps)) {
+  Object.assign(input, { min: CARD.lineGap.min, max: CARD.lineGap.max });
+}
 
 // 글씨 입력칸 아래에 테두리의 색과 두께를 정하는 칸을 붙인다
 function createOutlineControls(name) {
@@ -149,15 +151,17 @@ function showFontSettings(card) {
     fontUi.sizes[name].value = card.textSizes[name];
     document.getElementById(`${name}SizeValue`).textContent = card.textSizes[name];
   }
-  fontUi.lineGap.value = card.lineGap;
-  document.getElementById('lineGapValue').textContent = card.lineGap;
+  for (const name of CARD.lineGap.names) {
+    fontUi.lineGaps[name].value = card.lineGaps[name];
+    document.getElementById(`${name}LineGapValue`).textContent = card.lineGaps[name];
+  }
   for (const name of INPUT_TEXTS) showOutline(name, card.outlines[name]);
   fontUi.status.textContent = font.local && !hasLocalFont(font)
     ? `이 기기에 '${font.name}' 글꼴이 없어 다른 글꼴로 보입니다.` : '';
 }
 
-const copyFont = ({ font, bold, textSizes, lineGap, outlines }) => (
-  structuredClone({ font, bold, textSizes, lineGap, outlines })
+const copyFont = ({ font, bold, textSizes, lineGaps, outlines }) => (
+  structuredClone({ font, bold, textSizes, lineGaps, outlines })
 );
 
 fontUi.reset.addEventListener('click', () => {

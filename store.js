@@ -4,6 +4,7 @@ const TEXT_SIZES = { ...CARD.lines, creditText: CARD.credit }; // 글씨마다 �
 const INPUT_TEXTS = Object.keys(TEXT_SIZES); // 이용자가 입력하는 모든 글씨
 
 const defaultTextSizes = () => Object.fromEntries(INPUT_TEXTS.map((name) => [name, TEXT_SIZES[name].size]));
+const defaultLineGaps = () => Object.fromEntries(CARD.lineGap.names.map((name) => [name, CARD.lineGap.default]));
 const defaultBold = () => Object.fromEntries(INPUT_TEXTS.map((name) => [name, false]));
 const defaultOutline = () => (
   { on: false, color: CARD.outline.colors[0], customColor: CARD.outline.customColor, width: CARD.outline.width }
@@ -29,7 +30,7 @@ function createCard(values = {}) {
     font: CARD.fonts[0].id,
     bold: defaultBold(),
     textSizes: defaultTextSizes(),
-    lineGap: CARD.lineGap.default,
+    lineGaps: defaultLineGaps(),
     outlines: defaultOutlines(),
     textBackdrop: CARD.defaultTextBackdrop,
     ...values,
@@ -58,7 +59,10 @@ function normalizeCard(raw) {
     const { min, max } = TEXT_SIZES[name];
     if (Number.isFinite(size)) card.textSizes[name] = clamp(Math.round(size), min, max);
   }
-  if (Number.isFinite(raw.lineGap)) card.lineGap = clamp(Math.round(raw.lineGap), CARD.lineGap.min, CARD.lineGap.max);
+  for (const name of CARD.lineGap.names) {
+    const gap = raw.lineGaps?.[name] ?? raw.lineGap; // 예전에는 두 간격이 lineGap 값 하나였다
+    if (Number.isFinite(gap)) card.lineGaps[name] = clamp(Math.round(gap), CARD.lineGap.min, CARD.lineGap.max);
+  }
   if (CARD.textBackdrops.includes(raw.textBackdrop)) card.textBackdrop = raw.textBackdrop;
   card.image = normalizeImage(raw.image);
   card.labelGradient = raw.labelGradient === true && card.labelColors.length > 1;

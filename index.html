@@ -33,10 +33,17 @@
           <input type="range" id="creditTextSize">
           <output id="creditTextSizeValue"></output>
         </label>
-        <label class="slider aligned">줄 간격
-          <input type="range" id="lineGap">
-          <output id="lineGapValue"></output>
-        </label>
+        <div class="line-gaps" role="group" aria-labelledby="lineGapTitle">
+          <p id="lineGapTitle">줄 간격</p>
+          <label class="slider aligned">작은 ↔ 큰
+            <input type="range" id="upperLineGap" aria-label="작은 글씨와 큰 글씨 사이 간격">
+            <output id="upperLineGapValue"></output>
+          </label>
+          <label class="slider aligned">큰 ↔ 아주 작은
+            <input type="range" id="lowerLineGap" aria-label="큰 글씨와 아주 작은 글씨 사이 간격">
+            <output id="lowerLineGapValue"></output>
+          </label>
+        </div>
         <div class="button-row">
           <button type="button" id="resetFont" aria-label="글꼴 설정을 기본값으로">기본값으로</button>
           <button type="button" id="applyFont" aria-label="글꼴 설정을 모든 카드에 적용">모든 카드에 적용</button>

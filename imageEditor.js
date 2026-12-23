@@ -120,7 +120,7 @@ function changeImageArea(card, side, values) {
   if (side !== 'lineGap') beforeSpread.set(key, { before, after: { ...card.image } });
 }
 
-// 아래 넷은 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
+// 아래 입력들은 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
 imageUi.zoom.addEventListener('input', () => {
   const card = selectedCard();
   if (card.image) placeImage(card, { zoom: imageUi.zoom.value / 100 });
@@ -128,9 +128,12 @@ imageUi.zoom.addEventListener('input', () => {
 imageUi.backdrop.addEventListener('input', (e) => {
   changeImageArea(selectedCard(), 'bottom', { textBackdrop: e.target.value });
 });
-fontUi.lineGap.addEventListener('input', () => {
-  changeImageArea(selectedCard(), 'lineGap', { lineGap: Number(fontUi.lineGap.value) });
-});
+for (const [name, input] of Object.entries(fontUi.lineGaps)) {
+  input.addEventListener('input', () => {
+    const card = selectedCard();
+    changeImageArea(card, 'lineGap', { lineGaps: { ...card.lineGaps, [name]: Number(input.value) } });
+  });
+}
 form.elements.labelOn.addEventListener('input', (e) => {
   changeImageArea(selectedCard(), 'top', { labelOn: e.target.checked });
 });
