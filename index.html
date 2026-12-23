@@ -37,11 +37,15 @@
           <input type="range" id="tinyTextSize">
           <output id="tinyTextSizeValue"></output>
         </label>
-        <label class="check">
-          <input type="checkbox" name="bold" aria-describedby="boldHint">
-          굵게
-          <span id="boldHint">이 글꼴에는 굵은 모양이 없음</span>
-        </label>
+        <div id="boldControls" role="group" aria-labelledby="boldTitle" aria-describedby="boldHint">
+          <strong id="boldTitle">굵게</strong> <span id="boldHint">이 글꼴에는 굵은 모양이 없음</span>
+          <div class="bold-choices">
+            <label class="check"><input type="checkbox" id="smallTextBold"> 작은 글씨</label>
+            <label class="check"><input type="checkbox" id="bigTextBold"> 큰 글씨</label>
+            <label class="check"><input type="checkbox" id="tinyTextBold"> 아주 작은 글씨</label>
+            <label class="check"><input type="checkbox" id="creditTextBold"> 출처</label>
+          </div>
+        </div>
         <label class="check">
           <input type="checkbox" name="outlineOn">
           글씨 테두리

@@ -63,6 +63,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
 #fontList label:has(:checked) { background: var(--selected); }
 #fontList label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 .slider.aligned { display: grid; grid-template-columns: 104px minmax(0, 1fr) 44px; margin-top: 10px; font-weight: 400; white-space: nowrap; }
+#boldControls { margin-top: 16px; font-size: 14px; }
+#boldHint { margin-left: 6px; font-size: 13px; color: #666; }
+.bold-choices { display: grid; grid-template-columns: max-content max-content; column-gap: 24px; }
+.bold-choices .check { margin-top: 8px; font-weight: 400; }
 .outline-color { display: flex; gap: 20px; }
 #fontStatus { margin: 8px 0 0; font-size: 13px; color: #666; }
 #fontStatus:empty { display: none; }

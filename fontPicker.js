@@ -3,7 +3,7 @@ const fontUi = {
   picker: document.getElementById('fontPicker'),
   current: document.querySelector('#fontPicker summary'),
   list: document.getElementById('fontList'),
-  bold: form.elements.bold,
+  bold: Object.fromEntries(INPUT_TEXTS.map((name) => [name, document.getElementById(`${name}Bold`)])),
   boldHint: document.getElementById('boldHint'),
   sizes: Object.fromEntries(TEXT_FIELDS.map((name) => [name, document.getElementById(`${name}Size`)])),
   outlineOn: form.elements.outlineOn,
@@ -103,8 +103,10 @@ function showFontSettings(card) {
   fontUi.current.textContent = font.name;
   fontUi.current.setAttribute('aria-label', `글꼴: ${font.name}`);
   fontUi.current.style.fontFamily = fontFamily(font);
-  fontUi.bold.checked = card.bold;
-  fontUi.bold.disabled = !hasBold;
+  for (const name of INPUT_TEXTS) {
+    fontUi.bold[name].checked = card.bold[name];
+    fontUi.bold[name].disabled = !hasBold;
+  }
   fontUi.boldHint.hidden = hasBold;
   for (const name of TEXT_FIELDS) {
     fontUi.sizes[name].value = card.textSizes[name];
@@ -120,7 +122,7 @@ function showFontSettings(card) {
 }
 
 const copyFont = ({ font, bold, textSizes, outlineOn, outlineColor, outlineWidth }) => (
-  { font, bold, textSizes: { ...textSizes }, outlineOn, outlineColor, outlineWidth }
+  { font, bold: { ...bold }, textSizes: { ...textSizes }, outlineOn, outlineColor, outlineWidth }
 );
 
 fontUi.reset.addEventListener('click', () => {

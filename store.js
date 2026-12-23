@@ -4,6 +4,7 @@ const TEXT_FIELDS = Object.keys(CARD.lines); // 크기를 조절하는 아래쪽
 const INPUT_TEXTS = [...TEXT_FIELDS, 'creditText']; // 이용자가 입력하는 모든 글씨
 
 const defaultTextSizes = () => Object.fromEntries(TEXT_FIELDS.map((name) => [name, CARD.lines[name].size]));
+const defaultBold = () => Object.fromEntries(INPUT_TEXTS.map((name) => [name, false]));
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -22,7 +23,7 @@ function createCard(values = {}) {
     textColor: CARD.defaultTextColor,
     creditColor: CARD.defaultCreditColor,
     font: CARD.fonts[0].id,
-    bold: false,
+    bold: defaultBold(),
     textSizes: defaultTextSizes(),
     outlineOn: false,
     outlineColor: CARD.outline.colors[0],
@@ -48,7 +49,10 @@ function normalizeCard(raw) {
   if (colors.length) card.labelColors = colors;
   card.labelOn = raw.labelOn !== false;
   card.font = findFont(raw.font).id;
-  card.bold = raw.bold === true && Boolean(findFont(card.font).bold);
+  // 예전에는 굵게가 모든 글씨에 함께 적용되는 true/false 하나였다
+  if (findFont(card.font).bold) {
+    for (const name of INPUT_TEXTS) card.bold[name] = raw.bold === true || raw.bold?.[name] === true;
+  }
   for (const name of TEXT_FIELDS) {
     const size = raw.textSizes?.[name];
     const { min, max } = CARD.lines[name];

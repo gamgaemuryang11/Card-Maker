@@ -146,10 +146,11 @@ const findFont = (id) => (
 
 const fontFamily = (font) => `${font.family || `"${font.web}"`}, "${CARD.fallbackFont}", sans-serif`;
 
-function fontStyle(card, size) {
+const fontWeight = (card, name) => (card.bold[name] && findFont(card.font).bold ? 700 : 400);
+
+function fontStyle(card, name, size) {
   const font = findFont(card.font);
-  const weight = card.bold && font.bold ? 700 : 400;
-  return `${weight} ${size * (font.scale || 1)}px ${fontFamily(font)}`;
+  return `${fontWeight(card, name)} ${size * (font.scale || 1)}px ${fontFamily(font)}`;
 }
 
 // 기본보다 키운 만큼 위아래 줄을 밀어내 어떤 글꼴에서도 줄끼리 겹치지 않게 한다
@@ -162,11 +163,12 @@ function lineBaseline(card, name) {
 }
 
 // 폭을 넘는 글씨는 줄이고, 그래도 넘으면 말줄임표로 자른다. ctx.font를 맞춰 두고 그릴 글씨와 크기를 돌려준다
-function fitText(ctx, card, text, size, maxWidth) {
-  ctx.font = fontStyle(card, size);
+function fitText(ctx, card, name, size, maxWidth) {
+  const text = card[name].trim();
+  ctx.font = fontStyle(card, name, size);
   const scale = Math.min(1, maxWidth / ctx.measureText(text).width);
   const fittedSize = size * Math.max(scale, CARD.minTextScale);
-  ctx.font = fontStyle(card, fittedSize);
+  ctx.font = fontStyle(card, name, fittedSize);
   if (scale >= CARD.minTextScale) return { text, size: fittedSize };
 
   const chars = Array.from(text);
@@ -183,19 +185,17 @@ function strokeOutline(ctx, card, { text, size }, x, y) {
 }
 
 function drawFittedLine(ctx, card, name, { outline = false } = {}) {
-  const text = card[name].trim();
-  if (!text) return;
-  const line = fitText(ctx, card, text, card.textSizes[name], CARD.textMaxWidth);
+  if (!card[name].trim()) return;
+  const line = fitText(ctx, card, name, card.textSizes[name], CARD.textMaxWidth);
   const y = lineBaseline(card, name) - line.size * (findFont(card.font).rise || 0);
   if (outline) strokeOutline(ctx, card, line, CARD.width / 2, y);
   else ctx.fillText(line.text, CARD.width / 2, y);
 }
 
 function drawCredit(ctx, card) {
-  const text = card.creditText.trim();
-  if (!text) return;
+  if (!card.creditText.trim()) return;
   const { size, top, right, maxWidth } = CARD.credit;
-  const line = fitText(ctx, card, text, size, maxWidth);
+  const line = fitText(ctx, card, 'creditText', size, maxWidth);
   // 글꼴마다 글자 높이가 달라, 글자의 위쪽을 기준으로 맞춘다
   const ascent = ctx.measureText('가A').actualBoundingBoxAscent;
   const x = CARD.width - right;
@@ -230,14 +230,20 @@ function loadFontSheet(web, bold = false) {
 // 웹 글꼴은 쓰이는 글자만 내려받으므로, 그릴 글자를 넘겨 미리 불러온다.
 // 고른 글꼴을 불러오지 못하면 false. 이때는 기기의 기본 글꼴로 그린다.
 async function loadCardFonts(card) {
-  const text = [...Object.keys(CARD.lines), 'creditText'].map((name) => card[name]).join('');
   const font = findFont(card.font);
   await Promise.all([loadFontSheet(CARD.fallbackFont), font.web && loadFontSheet(font.web, font.bold)]);
-  const load = (family, weight = 400) => document.fonts.load(`${weight} 90px "${family}"`, `${text}…`)
+  const textOf = (names) => names.map((name) => card[name]).join('');
+  const load = (family, text, weight = 400) => document.fonts.load(`${weight} 90px "${family}"`, `${text}…`)
     .then((faces) => faces.length > 0, () => false);
-  const [loaded] = await Promise.all([
-    font.web && text.trim() ? load(font.web, card.bold && font.bold ? 700 : 400) : true,
-    load(CARD.fallbackFont),
+  // 굵은 글씨와 보통 글씨는 글꼴 파일이 달라, 쓰는 굵기만 따로 불러온다
+  const loadWeight = (weight) => {
+    const text = textOf(INPUT_TEXTS.filter((name) => fontWeight(card, name) === weight));
+    return font.web && text.trim() ? load(font.web, text, weight) : true;
+  };
+  const [regular, bold] = await Promise.all([
+    loadWeight(400),
+    loadWeight(700),
+    load(CARD.fallbackFont, textOf(INPUT_TEXTS)),
   ]);
-  return font.local ? hasLocalFont(font) : loaded;
+  return font.local ? hasLocalFont(font) : regular && bold;
 }

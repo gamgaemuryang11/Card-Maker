@@ -102,7 +102,8 @@ function applyForm() {
   card.labelGradient = gradientInput.checked;
   showLabelState(card);
   card.font = form.elements.font.value;
-  card.bold = fontUi.bold.checked && Boolean(findFont(card.font).bold);
+  const hasBold = Boolean(findFont(card.font).bold);
+  for (const name of INPUT_TEXTS) card.bold[name] = hasBold && fontUi.bold[name].checked;
   for (const name of TEXT_FIELDS) card.textSizes[name] = Number(fontUi.sizes[name].value);
   card.outlineOn = fontUi.outlineOn.checked;
   card.outlineColor = fontUi.outlineColor.value;
