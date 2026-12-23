@@ -98,7 +98,7 @@ async function createPng(sheetCards, options) {
   for (let attempt = 0; attempt < 6; attempt += 1, scale *= 0.7) {
     if (!drawSheet(target, sheetCards, options, scale)) continue;
     const blob = await new Promise((resolve) => target.toBlob(resolve, 'image/png'));
-    if (blob) return { blob, width: target.width, height: target.height, scale };
+    if (blob) return { blob, width: target.width, height: target.height };
   }
   throw new Error('PNG를 만들지 못했습니다. 카드 수를 줄이거나 다른 브라우저에서 시도해 주세요.');
 }
