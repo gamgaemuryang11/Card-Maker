@@ -67,8 +67,11 @@ function changePlacement(placement, { store = true } = {}) {
   const card = selectedCard();
   if (!findImage(card)) return;
   placeImage(card, placement);
-  if (store) cardEdited(card);
-  else renderPreview();
+  if (store) {
+    cardEdited(card);
+    return;
+  }
+  renderPreview();
   renderImageControls();
 }
 
@@ -98,7 +101,8 @@ function changeImageArea(card, side, values) {
   beforeSpread.set(key, { before, after: { ...card.image } });
 }
 
-// 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
+// 아래 셋은 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
+imageUi.zoom.addEventListener('input', () => placeImage(selectedCard(), { zoom: imageUi.zoom.value / 100 }));
 imageUi.backdrop.addEventListener('input', (e) => {
   changeImageArea(selectedCard(), 'bottom', { textBackdrop: e.target.value });
 });
@@ -112,7 +116,6 @@ imageUi.file.addEventListener('change', () => {
   imageUi.file.value = ''; // 같은 파일을 다시 골라도 반응하도록
   if (file) useImageFile(file);
 });
-imageUi.zoom.addEventListener('input', () => changePlacement({ zoom: imageUi.zoom.value / 100 }));
 
 document.getElementById('fitImage').addEventListener('click', () => changePlacement({ zoom: 1, x: 0, y: 0 }));
 document.getElementById('coverImage').addEventListener('click', () => {
