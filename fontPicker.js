@@ -91,6 +91,10 @@ for (const name of TEXT_FIELDS) {
 }
 Object.assign(fontUi.outlineWidth, { min: CARD.outline.min, max: CARD.outline.max });
 
+function showFonts() {
+  Promise.all(cards.map(loadCardFonts)).then(renderAll);
+}
+
 function showFontSettings(card) {
   const font = findFont(card.font);
   const hasBold = Boolean(font.bold);

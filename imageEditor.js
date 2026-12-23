@@ -66,6 +66,13 @@ async function useImageFile(file) {
   }
 }
 
+async function showImages() {
+  await loadImages(cards);
+  renderAll();
+  renderImageControls();
+  resetImageStatus();
+}
+
 function changePlacement(placement, { store = true } = {}) {
   const card = selectedCard();
   if (!findImage(card)) return;
