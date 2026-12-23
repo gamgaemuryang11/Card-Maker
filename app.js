@@ -105,10 +105,7 @@ function applyForm() {
   const hasBold = Boolean(findFont(card.font).bold);
   for (const name of INPUT_TEXTS) card.bold[name] = hasBold && fontUi.bold[name].checked;
   for (const name of TEXT_FIELDS) card.textSizes[name] = Number(fontUi.sizes[name].value);
-  card.outlineOn = fontUi.outlineOn.checked;
-  card.outlineColor = fontUi.outlineColor.value;
-  card.outlineCustomColor = fontUi.outlineCustomColor.value;
-  card.outlineWidth = Number(fontUi.outlineWidth.value);
+  for (const name of INPUT_TEXTS) card.outlines[name] = readOutline(name);
   showFontSettings(card);
   renderColorValues();
   cardEdited(card);

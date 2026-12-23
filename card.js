@@ -16,7 +16,7 @@ const CARD = {
   // 출처. 라벨이 있으면 라벨 아래, 없으면 카드 모서리의 오른쪽 위에 적는다. top은 라벨이나 카드 위 끝에서 글자 위까지의 거리
   credit: { size: 24, top: 16, right: 24, maxWidth: 727 },
   // 글씨 테두리. 두께는 큰 글씨의 기본 크기 기준이고, 작은 글씨에서는 비율대로 얇아진다
-  // 색이 'custom'이면 카드의 outlineCustomColor를 쓴다
+  // 글씨마다 따로 정한다. 색이 'custom'이면 그 글씨의 customColor를 쓴다
   outline: { colors: ['#FFFFFF', '#000000', 'custom'], customColor: '#FFC100', width: 6, min: 1, max: 10 },
   textMaxWidth: 655, // 좌우 여백 60px씩
   minTextScale: 0.4, // 이보다 작아져야 하면 말줄임표로 자른다
@@ -84,7 +84,7 @@ function drawCard(ctx, card, x = 0, y = 0, border = null) {
   ctx.textBaseline = 'alphabetic';
   // 테두리가 옆줄의 글씨를 덮지 않도록 모든 줄의 테두리를 먼저 그린다
   const names = Object.keys(CARD.lines);
-  if (card.outlineOn) for (const name of names) drawFittedLine(ctx, card, name, { outline: true });
+  for (const name of names) if (card.outlines[name].on) drawFittedLine(ctx, card, name, { outline: true });
   for (const name of names) drawFittedLine(ctx, card, name);
   drawCredit(ctx, card);
 
@@ -177,10 +177,10 @@ function fitText(ctx, card, name, size, maxWidth) {
   return { text: chars.join('') + '…', size: fittedSize };
 }
 
-function strokeOutline(ctx, card, { text, size }, x, y) {
-  ctx.strokeStyle = card.outlineColor === 'custom' ? card.outlineCustomColor : card.outlineColor;
+function strokeOutline(ctx, { color, customColor, width }, { text, size }, x, y) {
+  ctx.strokeStyle = color === 'custom' ? customColor : color;
   // 선의 안쪽 절반은 글씨에 가려지므로 두 배로 긋는다
-  ctx.lineWidth = 2 * Math.max(1, (card.outlineWidth * size) / CARD.lines.bigText.size);
+  ctx.lineWidth = 2 * Math.max(1, (width * size) / CARD.lines.bigText.size);
   ctx.lineJoin = 'round';
   ctx.strokeText(text, x, y);
 }
@@ -189,7 +189,7 @@ function drawFittedLine(ctx, card, name, { outline = false } = {}) {
   if (!card[name].trim()) return;
   const line = fitText(ctx, card, name, card.textSizes[name], CARD.textMaxWidth);
   const y = lineBaseline(card, name) - line.size * (findFont(card.font).rise || 0);
-  if (outline) strokeOutline(ctx, card, line, CARD.width / 2, y);
+  if (outline) strokeOutline(ctx, card.outlines[name], line, CARD.width / 2, y);
   else ctx.fillText(line.text, CARD.width / 2, y);
 }
 
@@ -202,7 +202,7 @@ function drawCredit(ctx, card) {
   const x = CARD.width - right;
   const y = (card.labelOn ? CARD.labelHeight : 0) + top + ascent;
   ctx.textAlign = 'right';
-  if (card.outlineOn) strokeOutline(ctx, card, line, x, y);
+  if (card.outlines.creditText.on) strokeOutline(ctx, card.outlines.creditText, line, x, y);
   ctx.fillStyle = card.creditColor;
   ctx.fillText(line.text, x, y);
 }

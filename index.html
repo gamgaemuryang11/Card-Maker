@@ -29,25 +29,6 @@
           <input type="range" id="tinyTextSize">
           <output id="tinyTextSizeValue"></output>
         </label>
-        <label class="check">
-          <input type="checkbox" name="outlineOn">
-          글씨 테두리
-        </label>
-        <div id="outlineControls" hidden>
-          <div class="outline-color" role="radiogroup" aria-label="글씨 테두리 색">
-            <label class="check"><input type="radio" name="outlineColor" value="#FFFFFF" checked> 흰색</label>
-            <label class="check"><input type="radio" name="outlineColor" value="#000000"> 검은색</label>
-            <label class="check"><input type="radio" name="outlineColor" value="custom"> 사용자 지정</label>
-          </div>
-          <div id="outlineCustom" class="color-row" hidden>
-            <input type="color" name="outlineCustomColor" aria-label="글씨 테두리 색 지정">
-            <output id="outlineCustomColorValue"></output>
-          </div>
-          <label class="slider aligned">테두리 두께
-            <input type="range" id="outlineWidth">
-            <output id="outlineWidthValue"></output>
-          </label>
-        </div>
         <div class="button-row">
           <button type="button" id="resetFont" aria-label="글꼴 설정을 기본값으로">기본값으로</button>
           <button type="button" id="applyFont" aria-label="글꼴 설정을 모든 카드에 적용">모든 카드에 적용</button>
@@ -58,6 +39,7 @@
         <div class="field-title">
           <label for="smallText">작은 글씨</label>
           <label class="check"><input type="checkbox" id="smallTextBold" aria-label="작은 글씨 굵게" aria-describedby="boldHint"> 굵게</label>
+          <label class="check"><input type="checkbox" id="smallTextOutline" aria-label="작은 글씨 테두리"> 테두리</label>
         </div>
         <input type="text" id="smallText" name="smallText" placeholder="작은 정보 글씨">
       </div>
@@ -65,6 +47,7 @@
         <div class="field-title">
           <label for="bigText">큰 글씨</label>
           <label class="check"><input type="checkbox" id="bigTextBold" aria-label="큰 글씨 굵게" aria-describedby="boldHint"> 굵게</label>
+          <label class="check"><input type="checkbox" id="bigTextOutline" aria-label="큰 글씨 테두리"> 테두리</label>
         </div>
         <input type="text" id="bigText" name="bigText" placeholder="큰 정보 글씨">
       </div>
@@ -72,6 +55,7 @@
         <div class="field-title">
           <label for="tinyText">아주 작은 글씨</label>
           <label class="check"><input type="checkbox" id="tinyTextBold" aria-label="아주 작은 글씨 굵게" aria-describedby="boldHint"> 굵게</label>
+          <label class="check"><input type="checkbox" id="tinyTextOutline" aria-label="아주 작은 글씨 테두리"> 테두리</label>
         </div>
         <input type="text" id="tinyText" name="tinyText" placeholder="아주 작은 정보 글씨">
       </div>
@@ -102,6 +86,7 @@
         <div class="field-title">
           <label for="creditText" id="creditTitle">출처</label>
           <label class="check"><input type="checkbox" id="creditTextBold" aria-label="출처 굵게" aria-describedby="boldHint"> 굵게</label>
+          <label class="check"><input type="checkbox" id="creditTextOutline" aria-label="출처 테두리"> 테두리</label>
         </div>
         <input type="text" id="creditText" name="creditText" placeholder="예: 사진 @아이디">
         <p class="hint">이미지 오른쪽 위에 작게 표시됩니다.</p>
@@ -244,6 +229,23 @@
     </form>
     <div class="sheet"><canvas id="sheetPreview" role="img"></canvas></div>
   </dialog>
+  <template id="outlineTemplate">
+    <div class="outline-controls" hidden>
+      <div class="outline-color" role="radiogroup">
+        <label class="check"><input type="radio" value="#FFFFFF"> 흰색</label>
+        <label class="check"><input type="radio" value="#000000"> 검은색</label>
+        <label class="check"><input type="radio" value="custom"> 사용자 지정</label>
+      </div>
+      <div class="outline-custom color-row" hidden>
+        <input type="color">
+        <output></output>
+      </div>
+      <label class="slider aligned">테두리 두께
+        <input type="range">
+        <output></output>
+      </label>
+    </div>
+  </template>
   <script src="util.js"></script>
   <script src="card.js"></script>
   <script src="localFonts.js"></script>

@@ -6,10 +6,7 @@ const fontUi = {
   bold: Object.fromEntries(INPUT_TEXTS.map((name) => [name, document.getElementById(`${name}Bold`)])),
   boldHint: document.getElementById('boldHint'),
   sizes: Object.fromEntries(TEXT_FIELDS.map((name) => [name, document.getElementById(`${name}Size`)])),
-  outlineOn: form.elements.outlineOn,
-  outlineColor: form.elements.outlineColor,
-  outlineCustomColor: form.elements.outlineCustomColor,
-  outlineWidth: document.getElementById('outlineWidth'),
+  outlines: Object.fromEntries(INPUT_TEXTS.map((name) => [name, createOutlineControls(name)])),
   reset: document.getElementById('resetFont'),
   applyAll: document.getElementById('applyFont'),
   status: document.getElementById('fontStatus'),
@@ -90,7 +87,44 @@ for (const name of TEXT_FIELDS) {
   const { min, max } = CARD.lines[name];
   Object.assign(fontUi.sizes[name], { min, max });
 }
-Object.assign(fontUi.outlineWidth, { min: CARD.outline.min, max: CARD.outline.max });
+
+// 글씨 입력칸 아래에 테두리의 색과 두께를 정하는 칸을 붙인다
+function createOutlineControls(name) {
+  const box = document.getElementById('outlineTemplate').content.cloneNode(true).firstElementChild;
+  const title = form.querySelector(`label[for="${name}"]`).textContent;
+  const custom = box.querySelector('.outline-custom');
+  const width = box.querySelector('input[type="range"]');
+  const radios = box.querySelectorAll('input[type="radio"]');
+  for (const radio of radios) radio.name = `${name}OutlineColor`;
+  box.querySelector('[role="radiogroup"]').setAttribute('aria-label', `${title} 테두리 색`);
+  custom.querySelector('input').setAttribute('aria-label', `${title} 테두리 색 지정`);
+  width.setAttribute('aria-label', `${title} 테두리 두께`);
+  Object.assign(width, { min: CARD.outline.min, max: CARD.outline.max });
+  form.elements[name].after(box);
+  return { on: document.getElementById(`${name}Outline`), box, radios, custom, width };
+}
+
+function showOutline(name, { on, color, customColor, width }) {
+  const ui = fontUi.outlines[name];
+  ui.on.checked = on;
+  ui.box.hidden = !on;
+  for (const radio of ui.radios) radio.checked = radio.value === color;
+  ui.custom.hidden = color !== 'custom';
+  ui.custom.querySelector('input').value = customColor;
+  ui.custom.querySelector('output').textContent = customColor.toUpperCase();
+  ui.width.value = width;
+  ui.width.nextElementSibling.textContent = width;
+}
+
+function readOutline(name) {
+  const ui = fontUi.outlines[name];
+  return {
+    on: ui.on.checked,
+    color: [...ui.radios].find((radio) => radio.checked).value,
+    customColor: ui.custom.querySelector('input').value,
+    width: Number(ui.width.value),
+  };
+}
 
 function showFonts() {
   Promise.all(cards.map(loadCardFonts)).then(renderAll);
@@ -113,21 +147,12 @@ function showFontSettings(card) {
     fontUi.sizes[name].value = card.textSizes[name];
     document.getElementById(`${name}SizeValue`).textContent = card.textSizes[name];
   }
-  fontUi.outlineOn.checked = card.outlineOn;
-  fontUi.outlineColor.value = card.outlineColor;
-  fontUi.outlineCustomColor.value = card.outlineCustomColor;
-  document.getElementById('outlineCustomColorValue').textContent = card.outlineCustomColor.toUpperCase();
-  document.getElementById('outlineCustom').hidden = card.outlineColor !== 'custom';
-  fontUi.outlineWidth.value = card.outlineWidth;
-  document.getElementById('outlineControls').hidden = !card.outlineOn;
-  document.getElementById('outlineWidthValue').textContent = card.outlineWidth;
+  for (const name of INPUT_TEXTS) showOutline(name, card.outlines[name]);
   fontUi.status.textContent = font.local && !hasLocalFont(font)
     ? `이 기기에 '${font.name}' 글꼴이 없어 다른 글꼴로 보입니다.` : '';
 }
 
-const copyFont = ({ font, bold, textSizes, outlineOn, outlineColor, outlineCustomColor, outlineWidth }) => (
-  { font, bold: { ...bold }, textSizes: { ...textSizes }, outlineOn, outlineColor, outlineCustomColor, outlineWidth }
-);
+const copyFont = ({ font, bold, textSizes, outlines }) => structuredClone({ font, bold, textSizes, outlines });
 
 fontUi.reset.addEventListener('click', () => {
   const card = selectedCard();

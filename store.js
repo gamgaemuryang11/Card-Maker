@@ -5,6 +5,10 @@ const INPUT_TEXTS = [...TEXT_FIELDS, 'creditText']; // 이용자가 입력하는
 
 const defaultTextSizes = () => Object.fromEntries(TEXT_FIELDS.map((name) => [name, CARD.lines[name].size]));
 const defaultBold = () => Object.fromEntries(INPUT_TEXTS.map((name) => [name, false]));
+const defaultOutline = () => (
+  { on: false, color: CARD.outline.colors[0], customColor: CARD.outline.customColor, width: CARD.outline.width }
+);
+const defaultOutlines = () => Object.fromEntries(INPUT_TEXTS.map((name) => [name, defaultOutline()]));
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -25,10 +29,7 @@ function createCard(values = {}) {
     font: CARD.fonts[0].id,
     bold: defaultBold(),
     textSizes: defaultTextSizes(),
-    outlineOn: false,
-    outlineColor: CARD.outline.colors[0],
-    outlineCustomColor: CARD.outline.customColor,
-    outlineWidth: CARD.outline.width,
+    outlines: defaultOutlines(),
     textBackdrop: CARD.defaultTextBackdrop,
     ...values,
   };
@@ -39,14 +40,10 @@ function normalizeCard(raw) {
   const card = createCard();
   if (typeof raw.id === 'string' && raw.id) card.id = raw.id;
   for (const key of INPUT_TEXTS) if (typeof raw[key] === 'string') card[key] = raw[key];
-  for (const key of ['backgroundColor', 'textColor', 'creditColor', 'outlineCustomColor']) {
-    if (isColor(raw[key])) card[key] = raw[key];
-  }
-  card.outlineOn = raw.outlineOn === true;
-  if (CARD.outline.colors.includes(raw.outlineColor)) card.outlineColor = raw.outlineColor;
-  if (Number.isFinite(raw.outlineWidth)) {
-    card.outlineWidth = clamp(Math.round(raw.outlineWidth), CARD.outline.min, CARD.outline.max);
-  }
+  for (const key of ['backgroundColor', 'textColor', 'creditColor']) if (isColor(raw[key])) card[key] = raw[key];
+  // 예전에는 테두리 설정 하나가 모든 글씨에 함께 적용됐다
+  const shared = { on: raw.outlineOn, color: raw.outlineColor, customColor: raw.outlineCustomColor, width: raw.outlineWidth };
+  for (const name of INPUT_TEXTS) card.outlines[name] = normalizeOutline(raw.outlines?.[name] || shared);
   const colors = Array.isArray(raw.labelColors) ? raw.labelColors.filter(isColor).slice(0, CARD.maxLabelColors) : [];
   if (colors.length) card.labelColors = colors;
   card.labelOn = raw.labelOn !== false;
@@ -64,6 +61,15 @@ function normalizeCard(raw) {
   card.image = normalizeImage(raw.image);
   card.labelGradient = raw.labelGradient === true && card.labelColors.length > 1;
   return card;
+}
+
+function normalizeOutline(raw) {
+  const outline = defaultOutline();
+  outline.on = raw.on === true;
+  if (CARD.outline.colors.includes(raw.color)) outline.color = raw.color;
+  if (isColor(raw.customColor)) outline.customColor = raw.customColor;
+  if (Number.isFinite(raw.width)) outline.width = clamp(Math.round(raw.width), CARD.outline.min, CARD.outline.max);
+  return outline;
 }
 
 function normalizeImage(raw) {
