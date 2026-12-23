@@ -10,6 +10,7 @@ const imageUi = {
 };
 const pointers = new Map(); // 미리보기를 누르고 있는 마우스나 손가락 id → 카드 좌표 (최대 2개)
 let gesture = null; // 끌기나 두 손가락 확대를 시작한 때의 { center, distance, zoom, x, y }
+Object.assign(imageUi.zoom, { min: IMAGE.minZoom * 100, max: IMAGE.maxZoom * 100, value: 100 });
 const beforeSpread = new Map(); // `카드 id:넓힌 쪽` → 자동으로 채우기 { before, after } 배치. 되돌아올 때 쓴다
 
 function setImageStatus(text, isError = false) {

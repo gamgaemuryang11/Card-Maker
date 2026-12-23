@@ -68,7 +68,7 @@
         <input type="file" id="imageFile" accept="image/*" hidden>
         <div id="imageControls" hidden>
           <label class="zoom">크기
-            <input type="range" id="imageZoom" min="20" max="500" value="100">
+            <input type="range" id="imageZoom">
             <output id="imageZoomValue"></output>
           </label>
           <div class="image-actions">
@@ -179,14 +179,14 @@
     <form id="exportForm" autocomplete="off">
       <h2 id="exportTitle">PNG 만들기</h2>
       <label>한 줄에 놓을 카드 수
-        <input type="number" name="columns" min="1" max="10" step="1" value="4" required>
+        <input type="number" name="columns" min="1" step="1" value="4" required>
       </label>
       <div class="space-row">
         <label>카드 간격 (px)
-          <input type="number" name="gap" min="0" max="400" step="1" value="40" required>
+          <input type="number" name="gap" min="0" step="1" value="40" required>
         </label>
         <label>바깥 여백 (px)
-          <input type="number" name="margin" min="0" max="400" step="1" value="40" required>
+          <input type="number" name="margin" min="0" step="1" value="40" required>
         </label>
       </div>
       <label>바탕색

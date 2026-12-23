@@ -25,6 +25,9 @@ const exportUi = {
   close: document.getElementById('closeExport'),
 };
 
+exportUi.form.elements.columns.max = SHEET.maxColumns;
+for (const name of ['gap', 'margin']) exportUi.form.elements[name].max = SHEET.maxSpace;
+
 /* ---------- 배열과 그리기 ---------- */
 
 function sheetLayout(count, { columns, gap, margin }) {
