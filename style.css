@@ -55,9 +55,8 @@ legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
 #fontPicker summary::-webkit-details-marker { display: none; }
 #fontPicker summary::after { content: ""; width: 8px; height: 8px; margin: -4px 2px 0 0; border: solid #222; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 #fontPicker[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
-#fontList { position: absolute; z-index: 1; top: calc(100% + 4px); left: 0; right: 0; padding: 4px; border: 1px solid #999; border-radius: 6px; background: #fff; box-shadow: 0 6px 16px rgb(0 0 0 / .18); }
+#fontList { position: absolute; z-index: 1; top: calc(100% + 4px); left: 0; right: 0; max-height: min(400px, 60vh); overflow-y: auto; overscroll-behavior: contain; scroll-padding: 40px; padding: 4px; border: 1px solid #999; border-radius: 6px; background: #fff; box-shadow: 0 6px 16px rgb(0 0 0 / .18); }
 #fontList label { position: relative; display: flex; align-items: center; height: 42px; padding: 0 10px; border-radius: 4px; font-size: 20px; font-weight: 400; cursor: pointer; }
-#fontList { max-height: min(400px, 60vh); overflow-y: auto; overscroll-behavior: contain; scroll-padding: 40px; }
 #fontList p { margin: 0; padding: 10px 10px 2px; font-size: 13px; font-weight: 600; color: #666; }
 #fontList input { position: absolute; opacity: 0; }
 #fontList label:hover { background: #f3f3f3; }

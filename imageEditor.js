@@ -37,13 +37,15 @@ function renderImageControls() {
 // 카드를 바꿔 고르거나 이미지를 불러온 뒤의 안내 문구
 function resetImageStatus() {
   const card = selectedCard();
-  if (!card.image) setImageStatus(isTouchDevice ? '' : '미리보기에 끌어다 놓거나 Ctrl+V로 붙여넣어도 됩니다.');
-  else if (findImage(card)) {
+  if (!card.image) {
+    setImageStatus(isTouchDevice ? '' : '미리보기에 끌어다 놓거나 Ctrl+V로 붙여넣어도 됩니다.');
+  } else if (findImage(card)) {
     setImageStatus(isTouchDevice
       ? '미리보기에서 한 손가락으로 옮기고, 두 손가락으로 확대합니다.'
       : '미리보기에서 끌어서 옮기고, 휠로 확대합니다.');
+  } else {
+    setImageStatus('저장된 이미지를 찾을 수 없습니다. 다시 선택해 주세요.', true);
   }
-  else setImageStatus('저장된 이미지를 찾을 수 없습니다. 다시 선택해 주세요.', true);
 }
 
 async function useImageFile(file) {

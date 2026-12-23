@@ -106,6 +106,7 @@ async function createPng(sheetCards, options) {
 /* ---------- 설정 창 ---------- */
 
 let missingFonts = 0; // 고른 글꼴을 불러오지 못한 카드 수
+let shareFile = null; // 공유하려고 만들어 둔 PNG. 설정을 바꾸면 버린다
 
 // 연결이 느려도 저장이 막히지 않도록 글꼴은 정해진 시간까지만 기다린다
 async function prepareFonts() {
@@ -237,8 +238,6 @@ exportUi.form.addEventListener('submit', (e) => {
 });
 
 /* ---------- 휴대폰에서 공유 ---------- */
-
-let shareFile = null; // 만들어 둔 PNG. 설정을 바꾸면 버린다
 
 async function sharePng() {
   try {
