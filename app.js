@@ -41,6 +41,7 @@ function renderAll() {
 /* ---------- 저장 ---------- */
 
 function save() {
+  recordChange();
   const saved = saveCards(cards);
   const status = document.getElementById('saveStatus');
   status.textContent = saved ? '자동 저장됨' : '저장하지 못했습니다. 브라우저의 저장 공간이나 시크릿 모드를 확인하세요.';
@@ -62,6 +63,7 @@ window.addEventListener('storage', (e) => {
   showImages();
   showFonts();
   syncTextDialog();
+  clearUndo(); // 되돌리면 다른 탭에서 고친 내용까지 사라지므로 새로 시작한다
 });
 
 /* ---------- 편집 ---------- */

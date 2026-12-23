@@ -146,6 +146,14 @@
       </div>
     </form>
     <div class="stage">
+      <div class="undo-tools">
+        <button type="button" id="undo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span>되돌리기</span>
+        </button>
+        <button type="button" id="redo" title="다시하기 (Ctrl+Y)" aria-label="다시하기" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10H10a5.5 5.5 0 0 0 0 11h3"/></svg><span>다시하기</span>
+        </button>
+      </div>
       <div class="preview"><canvas id="preview" role="img"></canvas></div>
       <section class="cards" aria-label="카드 목록">
         <div class="card-actions">
@@ -160,7 +168,7 @@
         </div>
         <div id="undoBar" role="status" hidden>
           <span id="undoText"></span>
-          <button type="button" id="undoRemove">되돌리기</button>
+          <button type="button" id="undoRemove">카드 복구</button>
         </div>
         <div id="cardList" role="listbox" aria-label="카드" aria-orientation="horizontal"></div>
       </section>
@@ -269,6 +277,7 @@
   <script src="imageEditor.js"></script>
   <script src="textEditor.js"></script>
   <script src="exporter.js"></script>
+  <script src="undo.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

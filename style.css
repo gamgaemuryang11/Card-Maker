@@ -12,6 +12,10 @@ input[type="color"] { width: 64px; height: 40px; padding: 2px; border: 1px solid
 button { height: 40px; margin-left: auto; padding: 0 12px; border: 1px solid #999; border-radius: 6px; background: #fff; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .stage { display: flex; flex-direction: column; min-height: 0; background: #ececec; }
+.undo-tools { display: flex; gap: 8px; padding: 10px 12px 0; }
+.undo-tools button { display: flex; align-items: center; gap: 6px; height: 36px; margin: 0; }
+.undo-tools button:disabled { opacity: 1; color: #999; border-color: #ccc; }
+.undo-tools svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .preview { flex: 1; min-height: 0; position: relative; }
 canvas { display: block; }
 #preview { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
@@ -135,6 +139,10 @@ input:disabled { opacity: .45; cursor: default; }
   :root { --preview-height: max(36vh, 200px); }
   main { display: flex; flex-direction: column; height: auto; }
   .stage { display: contents; }
+  /* 붙어 있는 미리보기의 왼쪽 위에 겹쳐 두어 편집하는 동안에도 누를 수 있다 */
+  .undo-tools { order: -3; position: sticky; top: 0; z-index: 3; flex: none; align-self: flex-start; flex-direction: column; height: 0; padding: 0; transform: translate(8px, 8px); }
+  .undo-tools button { flex: none; width: 40px; height: 40px; justify-content: center; padding: 0; }
+  .undo-tools span { display: none; }
   .preview { order: -2; position: sticky; top: 0; z-index: 2; flex: none; height: var(--preview-height); background: #ececec; border-bottom: 1px solid #ddd; }
   .cards { order: -1; padding: 12px 12px 4px; border-top: 0; }
   #editor { overflow: visible; padding: 20px 16px 40px; border-right: 0; border-top: 1px solid #ddd; }

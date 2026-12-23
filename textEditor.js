@@ -60,6 +60,16 @@ function syncTextDialog() {
   if (textUi.dialog.open) renderTextRows();
 }
 
+// 되돌리거나 다시 한 뒤에는 표를 새로 만들고, 쓰던 칸으로 돌아간다
+function restoreTextDialog() {
+  if (!textUi.dialog.open) return;
+  const cell = document.activeElement.closest('#textRows td');
+  const position = cell && positionOf(cell.firstElementChild);
+  renderTextRows();
+  setTextStatus('');
+  if (position && !focusText(Math.min(position.row, cards.length - 1), position.column)) textUi.add.focus();
+}
+
 /* ---------- 입력 ---------- */
 
 function addTextCards(count) {

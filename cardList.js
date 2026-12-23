@@ -55,6 +55,7 @@ function renderSelection() {
 
 function selectCard(id) {
   selectedId = id;
+  noteSelection();
   showSelected();
   renderSelection();
 }
