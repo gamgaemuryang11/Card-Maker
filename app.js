@@ -63,6 +63,7 @@ window.addEventListener('storage', (e) => {
   showImages();
   showFonts();
   syncTextDialog();
+  syncColorPicker();
   clearUndo(); // 되돌리면 다른 탭에서 고친 내용까지 사라지므로 새로 시작한다
 });
 

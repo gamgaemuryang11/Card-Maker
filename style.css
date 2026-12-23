@@ -74,6 +74,23 @@ legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
 .outline-controls { padding-bottom: 4px; }
 #fontStatus { margin: 8px 0 0; font-size: 13px; color: #666; }
 #fontStatus:empty { display: none; }
+#colorPicker { position: fixed; inset: auto; width: 264px; margin: 0; padding: 12px; border: 1px solid #999; border-radius: 8px; background: #fff; color: inherit; box-shadow: 0 6px 16px rgb(0 0 0 / .18); }
+#colorArea { position: relative; height: 150px; border-radius: 6px; background: linear-gradient(transparent, #000), linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%)); cursor: crosshair; touch-action: none; }
+#colorArea span { position: absolute; left: var(--x); top: var(--y); width: 16px; height: 16px; margin: -8px; border: 2px solid #fff; border-radius: 50%; background: var(--color); box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.color-hue-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+#colorSwatch { flex: none; width: 32px; height: 32px; border: 1px solid #999; border-radius: 50%; }
+#colorHue { flex: 1; min-width: 0; height: 14px; margin: 0; border-radius: 7px; appearance: none; background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); cursor: pointer; }
+#colorHue::-webkit-slider-thumb { width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; appearance: none; background: hsl(var(--hue, 0) 100% 50%); box-shadow: 0 0 0 1px #000; }
+#colorHue::-moz-range-thumb { width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px #000; }
+#colorDropper { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; padding: 0; }
+#colorDropper svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#colorTabs { display: flex; margin-top: 14px; border-bottom: 1px solid #ccc; }
+#colorTabs button { flex: 1; height: 38px; margin: 0 0 -1px; padding: 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: #555; }
+#colorTabs button:hover { background: #f3f3f3; }
+#colorTabs [aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
+.color-fields { display: flex; gap: 8px; min-height: 63px; margin-top: 12px; align-items: flex-end; }
+.color-fields label { flex: 1; min-width: 0; gap: 2px; font-size: 13px; }
+.color-fields input { padding: 7px 8px; }
 #pickImage { margin: 0; }
 #imageControls { margin-top: 12px; }
 .slider { display: flex; align-items: center; gap: 10px; }

@@ -74,6 +74,7 @@ function restoreCards(state) {
   cardsChanged();
   redraw();
   restoreTextDialog();
+  syncColorPicker();
   renderUndoButtons();
   Promise.all([loadImages(changed), ...changed.map(loadCardFonts)]).then(() => {
     redraw();
