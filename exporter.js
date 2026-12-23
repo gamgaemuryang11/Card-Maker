@@ -107,6 +107,12 @@ async function createPng(sheetCards, options) {
 
 let missingFonts = 0; // 고른 글꼴을 불러오지 못한 카드 수
 let shareFile = null; // 공유하려고 만들어 둔 PNG. 설정을 바꾸면 버린다
+let exportRevision = 0; // 설정을 바꾸거나 창을 다시 열 때마다 늘어난다. 만드는 중인 PNG가 낡았는지 알아본다
+
+function discardShareFile() {
+  shareFile = null;
+  exportRevision += 1;
+}
 
 // 연결이 느려도 저장이 막히지 않도록 글꼴은 정해진 시간까지만 기다린다
 async function prepareFonts() {
@@ -188,7 +194,7 @@ function renderSheetPreview() {
 }
 
 document.getElementById('openExport').addEventListener('click', async () => {
-  shareFile = null;
+  discardShareFile();
   exportUi.dialog.showModal();
   if (isTouchDevice) exportUi.save.focus(); // 숫자 칸에 초점이 가면 키보드가 화면을 가린다
   renderSheetPreview();
@@ -200,7 +206,7 @@ exportUi.close.addEventListener('click', () => exportUi.dialog.close());
 
 let previewFrame = 0;
 exportUi.form.addEventListener('input', () => {
-  shareFile = null;
+  discardShareFile();
   saveExportOptions();
   cancelAnimationFrame(previewFrame);
   previewFrame = requestAnimationFrame(renderSheetPreview);
@@ -212,7 +218,7 @@ for (const name of ['columns', 'gap', 'margin']) {
   });
 }
 
-// PNG를 만들어 use(png, 파일 이름)에 넘기고, 그동안 버튼을 막는다
+// PNG를 만들어 use(png, 파일 이름, 만드는 동안 설정이 바뀌었는지)에 넘기고, 그동안 버튼을 막는다
 async function withPng(use) {
   exportUi.save.disabled = true;
   exportUi.share.disabled = true;
@@ -220,7 +226,9 @@ async function withPng(use) {
   await new Promise((resolve) => setTimeout(resolve, 30)); // 안내 문구가 먼저 보이게 한다
   try {
     await prepareFonts();
-    await use(await createPng(cards, readExportOptions()), `카드_${fileTimestamp()}.png`);
+    const revision = exportRevision;
+    const png = await createPng(cards, readExportOptions());
+    await use(png, `카드_${fileTimestamp()}.png`, revision !== exportRevision);
   } catch (error) {
     setExportStatus(error.message, true);
   } finally {
@@ -257,7 +265,11 @@ exportUi.share.addEventListener('click', () => {
     sharePng();
     return;
   }
-  withPng(({ blob }, name) => {
+  withPng(({ blob }, name, changed) => {
+    if (changed) {
+      setExportStatus('만드는 동안 설정이 바뀌었습니다. 공유를 다시 눌러 주세요.');
+      return;
+    }
     shareFile = new File([blob], name, { type: 'image/png' });
     return sharePng();
   });
