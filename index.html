@@ -86,6 +86,18 @@
         <p id="imageStatus" role="status"></p>
       </fieldset>
       <fieldset>
+        <legend>출처</legend>
+        <input type="text" name="creditText" placeholder="예: 사진 @아이디" aria-label="출처">
+        <p class="hint">이미지 오른쪽 위에 작게 표시됩니다.</p>
+        <div class="color-row">
+          <label>출처 색
+            <input type="color" name="creditColor" value="#808080">
+          </label>
+          <output id="creditColorValue"></output>
+          <button type="button" data-reset="creditColor" aria-label="출처 색을 기본색으로">기본색으로</button>
+        </div>
+      </fieldset>
+      <fieldset>
         <legend>라벨</legend>
         <label class="check">
           <input type="checkbox" name="labelOn" checked>
@@ -149,7 +161,7 @@
     <div class="text-table">
       <table>
         <thead>
-          <tr><th scope="col">번호</th><th scope="col">큰 정보</th><th scope="col">작은 정보</th><th scope="col">아주 작은 정보</th></tr>
+          <tr><th scope="col">번호</th><th scope="col">큰 정보</th><th scope="col">작은 정보</th><th scope="col">아주 작은 정보</th><th scope="col">출처</th></tr>
         </thead>
         <tbody id="textRows"></tbody>
       </table>

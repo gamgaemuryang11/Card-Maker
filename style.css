@@ -141,6 +141,7 @@ input:disabled { opacity: .45; cursor: default; }
   #textDialog { width: calc(100% - 16px); }
   #textDialog header, #textDialog footer { padding-left: 12px; padding-right: 12px; }
   .text-table { padding: 0 8px 12px; }
+  .text-table table { min-width: 560px; }
   .text-table thead th:first-child { width: 42px; }
   .sheet { order: -1; }
   #exportForm { gap: 12px; padding: 16px; border-right: 0; border-top: 1px solid #ddd; }

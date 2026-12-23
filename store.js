@@ -1,6 +1,7 @@
 // 카드 목록을 이 브라우저(localStorage)에 보관한다.
 const STORE_KEY = 'card-maker';
-const TEXT_FIELDS = Object.keys(CARD.lines);
+const TEXT_FIELDS = Object.keys(CARD.lines); // 크기를 조절하는 아래쪽 세 줄
+const INPUT_TEXTS = [...TEXT_FIELDS, 'creditText']; // 이용자가 입력하는 모든 글씨
 
 const defaultTextSizes = () => Object.fromEntries(TEXT_FIELDS.map((name) => [name, CARD.lines[name].size]));
 
@@ -12,12 +13,14 @@ function createCard(values = {}) {
     smallText: '',
     bigText: '',
     tinyText: '',
+    creditText: '',
     image: null,
     labelOn: true,
     labelColors: [...CARD.defaultLabelColors],
     labelGradient: false,
     backgroundColor: CARD.defaultBackgroundColor,
     textColor: CARD.defaultTextColor,
+    creditColor: CARD.defaultCreditColor,
     font: CARD.fonts[0].id,
     bold: false,
     textSizes: defaultTextSizes(),
@@ -33,8 +36,8 @@ function createCard(values = {}) {
 function normalizeCard(raw) {
   const card = createCard();
   if (typeof raw.id === 'string' && raw.id) card.id = raw.id;
-  for (const key of TEXT_FIELDS) if (typeof raw[key] === 'string') card[key] = raw[key];
-  for (const key of ['backgroundColor', 'textColor']) if (isColor(raw[key])) card[key] = raw[key];
+  for (const key of INPUT_TEXTS) if (typeof raw[key] === 'string') card[key] = raw[key];
+  for (const key of ['backgroundColor', 'textColor', 'creditColor']) if (isColor(raw[key])) card[key] = raw[key];
   card.outlineOn = raw.outlineOn === true;
   const outlineColor = String(raw.outlineColor).toUpperCase();
   if (CARD.outline.colors.includes(outlineColor)) card.outlineColor = outlineColor;

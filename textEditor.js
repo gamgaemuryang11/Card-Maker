@@ -3,6 +3,7 @@ const TEXT_COLUMNS = [
   { name: 'bigText', label: '큰 정보' },
   { name: 'smallText', label: '작은 정보' },
   { name: 'tinyText', label: '아주 작은 정보' },
+  { name: 'creditText', label: '출처' },
 ];
 const MAX_PASTED_CARDS = 200; // 붙여넣기 한 번에 새로 만드는 카드 수의 한계
 

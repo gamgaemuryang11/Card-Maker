@@ -7,6 +7,7 @@ canvas.height = CARD.height + CARD.margin * 2;
 const DEFAULT_COLORS = {
   backgroundColor: CARD.defaultBackgroundColor,
   textColor: CARD.defaultTextColor,
+  creditColor: CARD.defaultCreditColor,
 };
 // 색을 추가할 때 처음 제안하는 색
 const LABEL_SUGGESTIONS = ['#FFC100', '#FF7A59', '#3D8BD4'];
@@ -40,7 +41,7 @@ function renderPreview() {
   const card = selectedCard();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawCard(ctx, card, CARD.margin, CARD.margin);
-  canvas.setAttribute('aria-label', `카드 미리보기: ${card.smallText} ${card.bigText} ${card.tinyText}`);
+  canvas.setAttribute('aria-label', `카드 미리보기: ${INPUT_TEXTS.map((name) => card[name]).join(' ')}`);
 }
 
 function renderThumb(card) {
@@ -119,7 +120,7 @@ window.addEventListener('storage', (e) => {
 // 선택한 카드의 값을 입력칸에 채운다
 function showSelected() {
   const card = selectedCard();
-  for (const name of [...TEXT_FIELDS, ...Object.keys(DEFAULT_COLORS)]) {
+  for (const name of [...INPUT_TEXTS, ...Object.keys(DEFAULT_COLORS)]) {
     form.elements[name].value = card[name];
   }
   gradientInput.checked = card.labelGradient;
@@ -146,7 +147,7 @@ function showLabelState(card) {
 // 입력칸의 값을 선택한 카드에 반영한다. 라벨 색은 각 입력칸이, 라벨 표시와 글씨 뒤 배경, 이미지 크기는 imageEditor.js가 반영한다.
 function applyForm() {
   const card = selectedCard();
-  for (const name of [...TEXT_FIELDS, ...Object.keys(DEFAULT_COLORS)]) {
+  for (const name of [...INPUT_TEXTS, ...Object.keys(DEFAULT_COLORS)]) {
     card[name] = form.elements[name].value;
   }
   card.labelGradient = gradientInput.checked;
@@ -275,15 +276,16 @@ function moveCard(id, toIndex) {
   cardsChanged();
 }
 
-// 새 카드는 보고 있던 카드의 라벨, 색, 글꼴, 글씨 뒤 배경을 이어받는다
+// 새 카드는 보고 있던 카드의 라벨, 색, 글꼴, 글씨 뒤 배경을 이어받는다. 글씨와 이미지는 비운다
 function newCardLike(source) {
-  const { labelOn, labelColors, labelGradient, backgroundColor, textColor, textBackdrop } = source;
+  const { labelOn, labelColors, labelGradient, backgroundColor, textColor, creditColor, textBackdrop } = source;
   return createCard({
     labelOn,
     labelColors: [...labelColors],
     labelGradient,
     backgroundColor,
     textColor,
+    creditColor,
     textBackdrop,
     ...copyFont(source),
   });
