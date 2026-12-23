@@ -10,21 +10,13 @@
   <main>
     <form id="editor" autocomplete="off">
       <h1>카드 만들기</h1>
-      <label>작은 글씨
-        <input type="text" name="smallText" placeholder="작은 정보 글씨">
-      </label>
-      <label>큰 글씨
-        <input type="text" name="bigText" placeholder="큰 정보 글씨">
-      </label>
-      <label>아주 작은 글씨
-        <input type="text" name="tinyText" placeholder="아주 작은 정보 글씨">
-      </label>
       <fieldset>
         <legend>글꼴</legend>
         <details id="fontPicker">
           <summary></summary>
           <div id="fontList" role="radiogroup" aria-label="글꼴"></div>
         </details>
+        <p id="boldHint" class="hint">이 글꼴에는 굵은 모양이 없습니다.</p>
         <label class="slider aligned">작은 글씨
           <input type="range" id="smallTextSize">
           <output id="smallTextSizeValue"></output>
@@ -37,15 +29,6 @@
           <input type="range" id="tinyTextSize">
           <output id="tinyTextSizeValue"></output>
         </label>
-        <div id="boldControls" role="group" aria-labelledby="boldTitle" aria-describedby="boldHint">
-          <strong id="boldTitle">굵게</strong> <span id="boldHint">이 글꼴에는 굵은 모양이 없음</span>
-          <div class="bold-choices">
-            <label class="check"><input type="checkbox" id="smallTextBold"> 작은 글씨</label>
-            <label class="check"><input type="checkbox" id="bigTextBold"> 큰 글씨</label>
-            <label class="check"><input type="checkbox" id="tinyTextBold"> 아주 작은 글씨</label>
-            <label class="check"><input type="checkbox" id="creditTextBold"> 출처</label>
-          </div>
-        </div>
         <label class="check">
           <input type="checkbox" name="outlineOn">
           글씨 테두리
@@ -66,6 +49,27 @@
         </div>
         <p id="fontStatus" role="status"></p>
       </fieldset>
+      <div>
+        <div class="field-title">
+          <label for="smallText">작은 글씨</label>
+          <label class="check"><input type="checkbox" id="smallTextBold" aria-label="작은 글씨 굵게" aria-describedby="boldHint"> 굵게</label>
+        </div>
+        <input type="text" id="smallText" name="smallText" placeholder="작은 정보 글씨">
+      </div>
+      <div>
+        <div class="field-title">
+          <label for="bigText">큰 글씨</label>
+          <label class="check"><input type="checkbox" id="bigTextBold" aria-label="큰 글씨 굵게" aria-describedby="boldHint"> 굵게</label>
+        </div>
+        <input type="text" id="bigText" name="bigText" placeholder="큰 정보 글씨">
+      </div>
+      <div>
+        <div class="field-title">
+          <label for="tinyText">아주 작은 글씨</label>
+          <label class="check"><input type="checkbox" id="tinyTextBold" aria-label="아주 작은 글씨 굵게" aria-describedby="boldHint"> 굵게</label>
+        </div>
+        <input type="text" id="tinyText" name="tinyText" placeholder="아주 작은 정보 글씨">
+      </div>
       <fieldset>
         <legend>이미지</legend>
         <button type="button" id="pickImage">이미지 선택</button>
@@ -89,9 +93,12 @@
         </div>
         <p id="imageStatus" role="status"></p>
       </fieldset>
-      <fieldset>
-        <legend>출처</legend>
-        <input type="text" name="creditText" placeholder="예: 사진 @아이디" aria-label="출처">
+      <fieldset aria-labelledby="creditTitle">
+        <div class="field-title">
+          <label for="creditText" id="creditTitle">출처</label>
+          <label class="check"><input type="checkbox" id="creditTextBold" aria-label="출처 굵게" aria-describedby="boldHint"> 굵게</label>
+        </div>
+        <input type="text" id="creditText" name="creditText" placeholder="예: 사진 @아이디">
         <p class="hint">이미지 오른쪽 위에 작게 표시됩니다.</p>
         <div class="color-row">
           <label>출처 색
