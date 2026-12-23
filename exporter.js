@@ -21,7 +21,6 @@ const exportUi = {
   info: document.getElementById('sheetInfo'),
   status: document.getElementById('exportStatus'),
   save: document.getElementById('savePng'),
-  share: document.getElementById('sharePng'),
   close: document.getElementById('closeExport'),
 };
 
@@ -106,13 +105,6 @@ async function createPng(sheetCards, options) {
 /* ---------- 설정 창 ---------- */
 
 let missingFonts = 0; // 고른 글꼴을 불러오지 못한 카드 수
-let shareFile = null; // 공유하려고 만들어 둔 PNG. 설정을 바꾸면 버린다
-let exportRevision = 0; // 설정을 바꾸거나 창을 다시 열 때마다 늘어난다. 만드는 중인 PNG가 낡았는지 알아본다
-
-function discardShareFile() {
-  shareFile = null;
-  exportRevision += 1;
-}
 
 // 연결이 느려도 저장이 막히지 않도록 글꼴은 정해진 시간까지만 기다린다
 async function prepareFonts() {
@@ -194,7 +186,6 @@ function renderSheetPreview() {
 }
 
 document.getElementById('openExport').addEventListener('click', async () => {
-  discardShareFile();
   exportUi.dialog.showModal();
   if (isTouchDevice) exportUi.save.focus(); // 숫자 칸에 초점이 가면 키보드가 화면을 가린다
   renderSheetPreview();
@@ -206,7 +197,6 @@ exportUi.close.addEventListener('click', () => exportUi.dialog.close());
 
 let previewFrame = 0;
 exportUi.form.addEventListener('input', () => {
-  discardShareFile();
   saveExportOptions();
   cancelAnimationFrame(previewFrame);
   previewFrame = requestAnimationFrame(renderSheetPreview);
@@ -218,61 +208,21 @@ for (const name of ['columns', 'gap', 'margin']) {
   });
 }
 
-// PNG를 만들어 use(png, 파일 이름, 만드는 동안 설정이 바뀌었는지)에 넘기고, 그동안 버튼을 막는다
-async function withPng(use) {
+exportUi.form.addEventListener('submit', async (e) => {
+  e.preventDefault();
   exportUi.save.disabled = true;
-  exportUi.share.disabled = true;
   setExportStatus('PNG를 만드는 중입니다.');
   await new Promise((resolve) => setTimeout(resolve, 30)); // 안내 문구가 먼저 보이게 한다
   try {
     await prepareFonts();
-    const revision = exportRevision;
-    const png = await createPng(cards, readExportOptions());
-    await use(png, `카드_${fileTimestamp()}.png`, revision !== exportRevision);
+    const { blob, width, height } = await createPng(cards, readExportOptions());
+    downloadFile(blob, `카드_${fileTimestamp()}.png`);
+    setExportStatus(`저장했습니다. ${width} × ${height}px, ${(blob.size / 1024 / 1024).toFixed(1)}MB ${missingFontNote()}`, missingFonts > 0);
   } catch (error) {
     setExportStatus(error.message, true);
   } finally {
     exportUi.save.disabled = false;
-    exportUi.share.disabled = false;
   }
-}
-
-exportUi.form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  withPng(({ blob, width, height }, name) => {
-    downloadFile(blob, name);
-    setExportStatus(`저장했습니다. ${width} × ${height}px, ${(blob.size / 1024 / 1024).toFixed(1)}MB ${missingFontNote()}`, missingFonts > 0);
-  });
-});
-
-/* ---------- 휴대폰에서 공유 ---------- */
-
-async function sharePng() {
-  try {
-    await navigator.share({ files: [shareFile] });
-    setExportStatus(missingFontNote(), missingFonts > 0);
-  } catch (error) {
-    if (error.name === 'AbortError') setExportStatus(''); // 이용자가 공유 창을 닫음
-    // PNG를 만드는 데 오래 걸리면 브라우저가 공유 창을 바로 열어 주지 않는다
-    else if (error.name === 'NotAllowedError') setExportStatus('PNG가 준비됐습니다. 공유를 한 번 더 눌러 주세요.');
-    else setExportStatus('공유하지 못했습니다. PNG 저장을 이용해 주세요.', true);
-  }
-}
-
-exportUi.share.hidden = !isTouchDevice || !navigator.canShare?.({ files: [new File([''], 'card.png', { type: 'image/png' })] });
-exportUi.share.addEventListener('click', () => {
-  if (shareFile) {
-    sharePng();
-    return;
-  }
-  withPng(({ blob }, name, changed) => {
-    if (changed) {
-      setExportStatus('만드는 동안 설정이 바뀌었습니다. 공유를 다시 눌러 주세요.');
-      return;
-    }
-    shareFile = new File([blob], name, { type: 'image/png' });
-    return sharePng();
-  });
 });
 
 function downloadFile(blob, name) {
