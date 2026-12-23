@@ -157,7 +157,7 @@ function showLabelState(card) {
   document.getElementById('labelSettings').hidden = !card.labelOn;
 }
 
-// 입력칸의 값을 선택한 카드에 반영한다. 라벨 색은 각 입력칸이, 라벨 표시와 글씨 뒤 배경은 imageEditor.js가 반영한다.
+// 입력칸의 값을 선택한 카드에 반영한다. 라벨 색은 각 입력칸이, 라벨 표시와 글씨 뒤 배경, 이미지 크기는 imageEditor.js가 반영한다.
 function applyForm() {
   const card = selectedCard();
   for (const name of [...TEXT_FIELDS, ...Object.keys(DEFAULT_COLORS)]) {

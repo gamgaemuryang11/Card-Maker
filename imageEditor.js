@@ -10,8 +10,9 @@ const imageUi = {
 };
 const pointers = new Map(); // 미리보기를 누르고 있는 마우스나 손가락 id → 카드 좌표 (최대 2개)
 let gesture = null; // 끌기나 두 손가락 확대를 시작한 때의 { center, distance, zoom, x, y }
-Object.assign(imageUi.zoom, { min: IMAGE.minZoom * 100, max: IMAGE.maxZoom * 100, value: 100 });
 const beforeSpread = new Map(); // `카드 id:넓힌 쪽` → 자동으로 채우기 { before, after } 배치. 되돌아올 때 쓴다
+
+Object.assign(imageUi.zoom, { min: IMAGE.minZoom * 100, max: IMAGE.maxZoom * 100, value: 100 });
 
 function setImageStatus(text, isError = false) {
   imageUi.status.textContent = text;
@@ -104,7 +105,10 @@ function changeImageArea(card, side, values) {
 }
 
 // 아래 셋은 폼의 input 처리(applyForm)보다 먼저 실행되고, 저장과 다시 그리기는 그쪽에서 한다
-imageUi.zoom.addEventListener('input', () => placeImage(selectedCard(), { zoom: imageUi.zoom.value / 100 }));
+imageUi.zoom.addEventListener('input', () => {
+  const card = selectedCard();
+  if (card.image) placeImage(card, { zoom: imageUi.zoom.value / 100 });
+});
 imageUi.backdrop.addEventListener('input', (e) => {
   changeImageArea(selectedCard(), 'bottom', { textBackdrop: e.target.value });
 });
