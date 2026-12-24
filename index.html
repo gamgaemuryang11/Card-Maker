@@ -211,6 +211,26 @@
   <dialog id="exportDialog" aria-labelledby="exportTitle">
     <form id="exportForm" autocomplete="off">
       <h2 id="exportTitle">PNG 만들기</h2>
+      <div>
+        <label>제목
+          <input type="text" name="title" placeholder="비워 두면 넣지 않습니다" aria-describedby="titleHint">
+        </label>
+        <div id="titleSettings" hidden>
+          <div class="title-align" role="radiogroup" aria-label="제목 정렬">
+            <label class="check"><input type="radio" name="titleAlign" value="left"> 왼쪽</label>
+            <label class="check"><input type="radio" name="titleAlign" value="center" checked> 중앙</label>
+            <label class="check"><input type="radio" name="titleAlign" value="right"> 오른쪽</label>
+          </div>
+          <label class="slider aligned">제목 크기
+            <input type="range" name="titleSize">
+            <output id="titleSizeValue"></output>
+          </label>
+          <label class="title-color">제목 색
+            <input type="color" name="titleColor" value="#000000">
+          </label>
+          <p id="titleHint">카드 위쪽에 첫 번째 카드의 글꼴로 들어갑니다.</p>
+        </div>
+      </div>
       <label>한 줄에 놓을 카드 수
         <input type="number" name="columns" min="1" step="1" value="4" required>
       </label>
