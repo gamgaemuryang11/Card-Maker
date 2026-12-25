@@ -211,7 +211,13 @@
   <dialog id="exportDialog" aria-labelledby="exportTitle">
     <form id="exportForm" autocomplete="off">
       <h2 id="exportTitle">PNG 만들기</h2>
-      <div>
+      <fieldset class="export-mode">
+        <legend>저장 방식</legend>
+        <label class="check"><input type="radio" name="mode" value="sheet" checked> 모든 카드를 한 장으로</label>
+        <label class="check"><input type="radio" name="mode" value="selected"> 선택한 카드만</label>
+        <label class="check"><input type="radio" name="mode" value="each"> 카드마다 따로</label>
+      </fieldset>
+      <div class="sheet-only">
         <label>제목
           <input type="text" name="title" placeholder="비워 두면 넣지 않습니다" aria-describedby="titleHint">
         </label>
@@ -231,11 +237,11 @@
           <p id="titleHint">카드 위쪽에 첫 번째 카드의 글꼴로 들어갑니다.</p>
         </div>
       </div>
-      <label>한 줄에 놓을 카드 수
+      <label class="sheet-only">한 줄에 놓을 카드 수
         <input type="number" name="columns" min="1" step="1" value="4" required>
       </label>
       <div class="space-row">
-        <label>카드 간격 (px)
+        <label class="sheet-only">카드 간격 (px)
           <input type="number" name="gap" min="0" step="1" value="40" required>
         </label>
         <label>바깥 여백 (px)

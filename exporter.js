@@ -1,5 +1,7 @@
-// 모든 카드를 격자로 배열해 PNG 한 장으로 만든다
+// 카드를 격자로 배열해 PNG 한 장으로 만들거나, 한 장씩 따로 PNG로 만든다
 const SHEET = {
+  modes: ['sheet', 'selected', 'each'], // 모든 카드를 한 장으로, 선택한 카드만, 카드마다 따로
+  downloadGap: 300, // 여러 파일을 쉬지 않고 내려받으면 브라우저가 일부를 빠뜨릴 수 있어 두는 간격(ms)
   // PNG에 들어가는 카드 크기. 카드는 CARD의 크기(775×950)로 그린 뒤 이 크기로 줄인다
   cardWidth: 600,
   cardHeight: 735,
@@ -24,6 +26,7 @@ const exportUi = {
   status: document.getElementById('exportStatus'),
   save: document.getElementById('savePng'),
   close: document.getElementById('closeExport'),
+  sheetOnly: document.querySelectorAll('#exportForm .sheet-only'),
   titleSettings: document.getElementById('titleSettings'),
   titleSizeValue: document.getElementById('titleSizeValue'),
 };
@@ -140,7 +143,7 @@ async function createPng(sheetCards, options) {
 
 /* ---------- 설정 창 ---------- */
 
-let missingFonts = 0; // 고른 글꼴을 불러오지 못한 카드 수
+let missingFontCards = []; // 고른 글꼴을 불러오지 못한 카드
 
 // 연결이 느려도 저장이 막히지 않도록 글꼴은 정해진 시간까지만 기다린다
 async function prepareFonts() {
@@ -150,18 +153,25 @@ async function prepareFonts() {
     Promise.all(cards.map((card) => Promise.race([loadCardFonts(card), timeout]))),
     title && Promise.race([loadCardFonts(titleCard(title, cards[0])), timeout]),
   ]);
-  missingFonts = loaded.filter((ok) => !ok).length;
+  missingFontCards = cards.filter((card, i) => loaded[i] === false);
 }
 
-const missingFontNote = () => (missingFonts ? `글꼴을 불러오지 못한 카드 ${missingFonts}장은 다른 글꼴로 나옵니다.` : '');
+// 저장할 카드
+const exportCards = () => (readExportOptions().mode === 'selected' ? [selectedCard()] : [...cards]);
+
+function missingFontNote() {
+  const count = exportCards().filter((card) => missingFontCards.includes(card)).length;
+  return count ? `글꼴을 불러오지 못한 카드 ${count}장은 다른 글꼴로 나옵니다.` : '';
+}
 
 const toSpace = (value) => clamp(Math.round(Number(value)) || 0, 0, SHEET.maxSpace);
 
 function readExportOptions() {
   const {
-    title, titleSize, titleColor, titleAlign, columns, gap, margin, transparent, sheetColor, borderOn, borderType,
+    mode, title, titleSize, titleColor, titleAlign, columns, gap, margin, transparent, sheetColor, borderOn, borderType,
   } = exportUi.form.elements;
   return {
+    mode: mode.value,
     title: title.value.trim(),
     titleSize: Number(titleSize.value),
     titleColor: titleColor.value,
@@ -174,13 +184,20 @@ function readExportOptions() {
   };
 }
 
+// 한 장씩 저장할 때는 제목을 넣지 않는다
+function readDrawOptions() {
+  const options = readExportOptions();
+  return options.mode === 'sheet' ? options : { ...options, title: '' };
+}
+
 function restoreExportOptions() {
   try {
     const saved = JSON.parse(localStorage.getItem(EXPORT_KEY));
     if (!saved) return;
     const {
-      title, titleSize, titleColor, titleAlign, columns, transparent, sheetColor, borderOn, borderType,
+      mode, title, titleSize, titleColor, titleAlign, columns, transparent, sheetColor, borderOn, borderType,
     } = exportUi.form.elements;
+    if (SHEET.modes.includes(saved.mode)) mode.value = saved.mode;
     if (typeof saved.title === 'string') title.value = saved.title;
     if (Number.isInteger(saved.titleSize)) titleSize.value = clamp(saved.titleSize, SHEET.title.min, SHEET.title.max);
     if (isColor(saved.titleColor)) titleColor.value = saved.titleColor;
@@ -198,9 +215,10 @@ function restoreExportOptions() {
 
 function saveExportOptions() {
   const { transparent, sheetColor, borderOn, borderType } = exportUi.form.elements;
-  const { title, titleSize, titleColor, titleAlign, columns, gap, margin } = readExportOptions();
+  const { mode, title, titleSize, titleColor, titleAlign, columns, gap, margin } = readExportOptions();
   try {
     localStorage.setItem(EXPORT_KEY, JSON.stringify({
+      mode,
       title,
       titleSize,
       titleColor,
@@ -222,26 +240,39 @@ function setExportStatus(text, isError = false) {
 }
 
 function renderSheetPreview() {
-  const options = readExportOptions();
-  const layout = sheetLayout(cards.length, options);
+  const options = readDrawOptions();
+  const isSheet = options.mode === 'sheet';
+  const targets = exportCards();
+  // 한 장씩 저장할 때는 선택한 카드로 모양을 보여준다
+  const shown = isSheet ? targets : [selectedCard()];
+  const layout = sheetLayout(shown.length, options);
   const scale = safeScale(layout);
-  drawSheet(exportUi.preview, cards, options, Math.min(1, SHEET.previewSide / Math.max(layout.width, layout.height)));
+  drawSheet(exportUi.preview, shown, options, Math.min(1, SHEET.previewSide / Math.max(layout.width, layout.height)));
   const titleNote = options.title ? `제목 '${options.title}', ` : '';
-  exportUi.preview.setAttribute('aria-label', `${titleNote}카드 ${cards.length}장을 ${layout.columns}열로 배열한 미리보기`);
+  exportUi.preview.setAttribute('aria-label', isSheet
+    ? `${titleNote}카드 ${cards.length}장을 ${layout.columns}열로 배열한 미리보기`
+    : `${cards.indexOf(selectedCard()) + 1}번 카드 미리보기`);
+  exportUi.sheetOnly.forEach((el) => { el.hidden = !isSheet; });
+  exportUi.save.textContent = options.mode === 'each' ? `PNG ${targets.length}개 저장` : 'PNG 저장';
   exportUi.titleSettings.hidden = !options.title;
   exportUi.titleSizeValue.textContent = options.titleSize;
   exportUi.form.elements.sheetColor.disabled = !options.background;
   document.getElementById('borderTypes').hidden = !options.border;
 
   const size = `${Math.floor(layout.width * scale)} × ${Math.floor(layout.height * scale)}px`;
-  exportUi.info.textContent = `카드 ${cards.length}장 · ${layout.columns}열 ${layout.rows}줄 · ${size}`;
+  exportUi.info.textContent = {
+    sheet: `카드 ${cards.length}장 · ${layout.columns}열 ${layout.rows}줄 · ${size}`,
+    selected: `${cards.indexOf(selectedCard()) + 1}번 카드 · ${size}`,
+    each: `파일 ${targets.length}개 · 한 장에 ${size}`,
+  }[options.mode];
   const notes = [];
   if (scale < 1) notes.push(`크기 한계를 넘어 원본의 ${Math.round(scale * 100)}%로 줄여 저장합니다.`);
   if (options.border === 'shadow' && options.margin < SHADOW_REACH) notes.push(`바깥 여백이 ${SHADOW_REACH}px보다 좁아 가장자리 그림자가 잘립니다.`);
-  const missing = cards.filter((card) => card.image && !findImage(card)).length;
+  const missing = targets.filter((card) => card.image && !findImage(card)).length;
   if (missing) notes.push(`이미지를 찾을 수 없는 카드가 ${missing}장 있습니다.`);
-  if (missingFonts) notes.push(missingFontNote());
-  setExportStatus(notes.join(' '), missing > 0 || missingFonts > 0);
+  const fontNote = missingFontNote();
+  if (fontNote) notes.push(fontNote);
+  setExportStatus(notes.join(' '), missing > 0 || fontNote !== '');
 }
 
 document.getElementById('openExport').addEventListener('click', async () => {
@@ -288,15 +319,42 @@ exportUi.form.addEventListener('submit', async (e) => {
   await new Promise((resolve) => setTimeout(resolve, 30)); // 안내 문구가 먼저 보이게 한다
   try {
     await prepareFonts();
-    const { blob, width, height } = await createPng(cards, readExportOptions());
-    downloadFile(blob, `카드_${fileTimestamp()}.png`);
-    setExportStatus(`저장했습니다. ${width} × ${height}px, ${(blob.size / 1024 / 1024).toFixed(1)}MB ${missingFontNote()}`, missingFonts > 0);
+    if (readExportOptions().mode === 'each') await saveEachCard();
+    else await saveOnePng();
   } catch (error) {
     setExportStatus(error.message, true);
   } finally {
     exportUi.save.disabled = false;
   }
 });
+
+async function saveOnePng() {
+  const options = readDrawOptions();
+  const targets = exportCards();
+  const number = options.mode === 'selected' ? `_${cardNumber(targets[0])}` : '';
+  const { blob, width, height } = await createPng(targets, options);
+  downloadFile(blob, `카드_${fileTimestamp()}${number}.png`);
+  const fontNote = missingFontNote();
+  setExportStatus(`저장했습니다. ${width} × ${height}px, ${(blob.size / 1024 / 1024).toFixed(1)}MB ${fontNote}`, fontNote !== '');
+}
+
+async function saveEachCard() {
+  const options = readDrawOptions();
+  const targets = exportCards();
+  const fontNote = missingFontNote();
+  const time = fileTimestamp();
+  for (const [i, card] of targets.entries()) {
+    if (!exportUi.dialog.open) return; // 창을 닫으면 남은 카드는 저장하지 않는다
+    setExportStatus(`${targets.length}장 중 ${i + 1}장째 저장하는 중입니다. 창을 닫으면 멈춥니다.`);
+    const { blob } = await createPng([card], options);
+    downloadFile(blob, `카드_${time}_${cardNumber(card)}.png`);
+    await new Promise((resolve) => setTimeout(resolve, SHEET.downloadGap));
+  }
+  setExportStatus(`파일 ${targets.length}개를 저장했습니다. 브라우저가 여러 파일 다운로드를 물으면 허용해 주세요. ${fontNote}`, fontNote !== '');
+}
+
+// 파일 이름에 붙이는 카드 번호. 이름순으로 정렬해도 카드 순서와 같도록 자릿수를 맞춘다
+const cardNumber = (card) => String(cards.indexOf(card) + 1).padStart(Math.max(2, String(cards.length).length), '0');
 
 function downloadFile(blob, name) {
   const link = document.createElement('a');
